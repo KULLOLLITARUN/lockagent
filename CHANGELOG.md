@@ -10,3 +10,6 @@
 - Benchmark corpus (`make bench`)
 - The sandbox image is published to GHCR and pinned by digest
 - Fixed: `deny` entries and `http://localhost` endpoints are no longer reported
+- Detect secret exfiltration orders, base64-decoded execution (AS-CC-012) and
+  redirected provider endpoints (AS-CC-013); quoted warnings are no longer
+  reported as prompt injection

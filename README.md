@@ -21,7 +21,7 @@ secrets and no network.
 | Encoding detection without guessing (UTF-8/UTF-16/BOM, `binary` fallback) | ✅ |
 | Raw + diagnostic digests | ✅ |
 | Unicode facts (invisibles, bidi, tags, variation selectors, homoglyphs) | ✅ |
-| 25 static YAML rules and findings, with positive/negative fixtures | ✅ |
+| 27 static YAML rules and findings, with positive/negative fixtures | ✅ |
 | Strict v1 config and report baselines | ✅ |
 | Console reporter (artifact grouping, severity colors, `--quiet`) | ✅ |
 | `agent-lock.json` (raw SHA-256, modes, local review annotations) | ✅ |

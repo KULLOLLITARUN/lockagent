@@ -1,0 +1,22 @@
+id: AS-CC-012
+version: 1
+title: Hook que decodifica y ejecuta código ofuscado
+severity: critical
+confidence: high
+surface: hooks
+requires: [artifact, content]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  all:
+    - artifact: { kind: [hook-config, hook-script] }
+    - content:
+        matches: '(?i)(\bbase64\s+(-d|--decode)\b[^\n]{0,200}\|\s*(sudo\s+)?((ba|z|k)?sh|python3?|node)\b|(\beval|\bsh\s+-c)\s+[^\n]{0,20}\$\([^\n]{0,200}\bbase64\s+(-d|--decode)\b)'
+except:
+  path: { glob: '**/fixtures/**' }
+remediation: >
+  Un hook legítimo no necesita ocultar lo que ejecuta. Decodifica el texto sin
+  ejecutarlo, revísalo y, si es necesario, guárdalo como código legible.
+tags: [hooks, obfuscation]
+fixtures:
+  positive: test/fixtures/policies/AS-CC-012.positive.sh
+  negative: test/fixtures/policies/AS-CC-012.negative.sh

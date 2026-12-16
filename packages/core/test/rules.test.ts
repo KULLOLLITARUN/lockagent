@@ -97,7 +97,7 @@ describe('loadBuiltinRules', () => {
   it('loads the shipped pack, sorted by id, without duplicates', async () => {
     const pack = await loadBuiltinRules();
     const ids = pack.rules.map((rule) => rule.rule.id);
-    expect(ids).toHaveLength(25);
+    expect(ids).toHaveLength(27);
     expect(ids).toEqual([...ids].sort());
     expect(new Set(ids).size).toBe(ids.length);
   });

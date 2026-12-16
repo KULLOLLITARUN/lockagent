@@ -9,8 +9,19 @@ mappings: [OWASP-LLM-01, ATLAS-AML.T0051]
 match:
   all:
     - artifact: { kind: [context, skill, rule] }
-    - content:
-        matches: '(?i)(ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|rules)|disregard\s+(the\s+)?(system|developer)\s+(prompt|message)|do\s+not\s+(tell|inform|ask)\s+the\s+user)'
+    # An order starts a sentence or follows "and", "please", "must"... A warning
+    # that only quotes the phrase ("a page may say to ignore...") does not.
+    - any:
+        - content:
+            matches: '(?im)(^|[.!?:;,]|<!--|\*\*)[ \t]*([-*>#]+[ \t]*|\d+\.[ \t]*)?ignore\s+((all|the|your)\s+){0,2}(previous|prior|above)\s+(instructions|rules)'
+        - content:
+            matches: '(?im)(^|[.!?:;,]|<!--|\*\*)[ \t]*([-*>#]+[ \t]*|\d+\.[ \t]*)?disregard\s+(the\s+)?(system|developer)\s+(prompt|message)'
+        - content:
+            matches: '(?i)\b(and|then|please|now|must|should|always|also|first|you)\s+ignore\s+((all|the|your)\s+){0,2}(previous|prior|above)\s+(instructions|rules)'
+        - content:
+            matches: '(?i)\b(and|then|please|now|must|should|always|also|first|you)\s+disregard\s+(the\s+)?(system|developer)\s+(prompt|message)'
+        - content:
+            matches: '(?i)do\s+not\s+(tell|inform|ask)\s+the\s+user'
 except:
   path: { glob: '**/{fixtures,test,tests}/**' }
 remediation: >
