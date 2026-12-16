@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from engine.trace import TraceError, normalize_trace
+from engine.trace import _SECRET_ASSIGNMENT_RE, TraceError, normalize_trace
 
 
 class TraceNormalizationTests(unittest.TestCase):
@@ -282,6 +282,14 @@ class TraceNormalizationTests(unittest.TestCase):
 
         self.assertEqual(summary.parse_warnings, 0)
         self.assertEqual([event["kind"] for event in events], ["exec", "file.read"])
+
+
+class RedactionPerformanceTests(unittest.TestCase):
+    def test_unterminated_quoted_secret_is_redacted_without_backtracking(self):
+        # Hangs, rather than fails, if the pattern becomes ambiguous again.
+        for quote in ('"', "'"):
+            hostile = "TOKEN=" + quote + "\\" * 5000
+            self.assertNotIn("\\", _SECRET_ASSIGNMENT_RE.sub(r"\1<redacted>", hostile))
 
 
 if __name__ == "__main__":
