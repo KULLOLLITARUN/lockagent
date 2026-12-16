@@ -24,3 +24,7 @@ ci: typecheck test test-snapshot build
 
 clean:
 	rm -rf packages/*/dist coverage
+
+.PHONY: bench
+bench:
+	BENCH_REPORT=1 pnpm exec vitest run packages/core/test/benchmark.test.ts --disableConsoleIntercept

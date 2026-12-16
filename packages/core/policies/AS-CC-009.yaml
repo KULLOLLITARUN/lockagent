@@ -4,13 +4,25 @@ title: Endpoint de proveedor configurado sin cifrado TLS
 severity: high
 confidence: medium
 surface: hooks
-requires: [artifact, content]
+requires: [artifact, json]
 mappings: [OWASP-AAI-03, ATLAS-AML.T0051]
 match:
   all:
     - artifact: { kind: [hook-config] }
-    - content:
-        matches: '(?i)"(ANTHROPIC_BASE_URL|OPENAI_BASE_URL|GOOGLE_GEMINI_BASE_URL)"\s*:\s*"http://[^"]+"'
+    # Plain HTTP to this same machine never leaves it, so loopback is not reported.
+    - any:
+        - all:
+            - json: { pointer: /env/ANTHROPIC_BASE_URL, matches: '(?i)^http://' }
+            - not:
+                json: { pointer: /env/ANTHROPIC_BASE_URL, matches: '(?i)^http://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
+        - all:
+            - json: { pointer: /env/OPENAI_BASE_URL, matches: '(?i)^http://' }
+            - not:
+                json: { pointer: /env/OPENAI_BASE_URL, matches: '(?i)^http://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
+        - all:
+            - json: { pointer: /env/GOOGLE_GEMINI_BASE_URL, matches: '(?i)^http://' }
+            - not:
+                json: { pointer: /env/GOOGLE_GEMINI_BASE_URL, matches: '(?i)^http://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
 remediation: >
   Usa un endpoint HTTPS y verifica que el proxy de proveedor sea de confianza.
   Un endpoint sin TLS permite interceptar solicitudes y respuestas del agente.

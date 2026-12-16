@@ -263,13 +263,19 @@ function evalJson(
     };
   }
 
-  const value = resolved.value;
+  let value = resolved.value;
   if (predicate.type !== undefined && typeName(value) !== predicate.type) return NO_MATCH;
   if (predicate.contains !== undefined && !containsJson(value, predicate.contains)) {
     return NO_MATCH;
   }
-  if (predicate.matches !== null && (typeof value !== 'string' || !predicate.matches.test(value))) {
-    return NO_MATCH;
+  const { matches } = predicate;
+  if (matches !== null) {
+    // On an array, `matches` means "some string in it matches".
+    const found = (Array.isArray(value) ? value : [value]).find(
+      (item): item is string => typeof item === 'string' && matches.test(item),
+    );
+    if (found === undefined) return NO_MATCH;
+    value = found;
   }
   if (predicate.equals !== undefined && !Object.is(value, predicate.equals)) return NO_MATCH;
 
