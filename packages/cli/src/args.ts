@@ -11,6 +11,7 @@ export interface ScanArgs {
   readonly command: 'scan';
   readonly root: string | undefined;
   readonly json: boolean;
+  readonly sarif: boolean;
   readonly quiet: boolean;
   readonly baseline: string | undefined;
   readonly include: readonly string[];
@@ -56,7 +57,34 @@ export interface HooksArgs {
   readonly action: 'install';
 }
 
+export interface SandboxArgs {
+  readonly command: 'sandbox';
+  readonly root: string | undefined;
+  readonly workload: readonly string[];
+  /** Claude Code hook event to run instead of an explicit command. */
+  readonly hook: string | undefined;
+  readonly imageDigest: string | undefined;
+  readonly timeoutSeconds: number;
+  readonly keep: boolean;
+  readonly json: boolean;
+}
+
+export interface AuditArgs {
+  readonly command: 'audit';
+  readonly root: string | undefined;
+  readonly semantic: boolean;
+  readonly packages: boolean;
+  readonly backend: 'ollama' | 'openai-compatible';
+  readonly baseUrl: string | undefined;
+  readonly model: string | undefined;
+  readonly maxArtifacts: number;
+  readonly failOn: Severity | undefined;
+  readonly json: boolean;
+}
+
 export type ParsedArgs =
+  | AuditArgs
+  | SandboxArgs
   | ScanArgs
   | LockArgs
   | VerifyArgs
@@ -77,6 +105,8 @@ Usage:
   agentseal trust <path>
   agentseal trust --all --yes
   agentseal hooks install
+  agentseal audit [root] [--packages] [--semantic --model <name> [--backend ollama|openai-compatible] [--base-url <url>]]
+  agentseal sandbox [root] --image-digest <sha256:…> [--timeout <1-30>] [--keep] [--json] (--hook <event> | -- <command...>)
 
 Commands:
   lock [root]            Generate or refresh agent-lock.json
@@ -86,8 +116,18 @@ Commands:
   trust --all --yes      Mark all unsigned entries as reviewed
   hooks install          Install an advisory post-checkout verification hook
 
+  sandbox [root] -- ...  Run a command against a repository snapshot in a
+                         network-less container and report what it did;
+                         --hook runs the repository's hooks for that event
+
+  audit [root]           Opt-in checks that use the network: --packages looks
+                         up installed package names in npm, PyPI and crates.io;
+                         --semantic sends redacted files to the model you name
+                         (API key from AGENTSEAL_API_KEY)
+
 Options:
   --json                 Machine readable output (schemaVersion 1)
+  --sarif                SARIF 2.1.0 output, for Code Scanning
   --quiet                Print findings only; JSON output is unchanged
   --baseline <report>    Prior AgentSeal JSON report to suppress known findings
   --include <glob>       Additional glob to scan (repeatable)
@@ -139,12 +179,19 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   if (command === 'hooks') {
     return parseHooksArgs(rest);
   }
+  if (command === 'audit') {
+    return parseAuditArgs(rest);
+  }
+  if (command === 'sandbox') {
+    return parseSandboxArgs(rest);
+  }
   if (command !== 'scan') {
     throw new UsageError('UNKNOWN_COMMAND', `unknown command: ${command}`);
   }
 
   let root: string | undefined;
   let json = false;
+  let sarif = false;
   let quiet = false;
   let baseline: string | undefined;
   const include: string[] = [];
@@ -164,6 +211,9 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     switch (arg) {
       case '--json':
         json = true;
+        break;
+      case '--sarif':
+        sarif = true;
         break;
       case '--quiet':
         quiet = true;
@@ -218,10 +268,15 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     }
   }
 
+  if (json && sarif) {
+    throw new UsageError('INVALID_ARGUMENT', '--json and --sarif cannot be combined');
+  }
+
   return {
     command: 'scan',
     root,
     json,
+    sarif,
     quiet,
     baseline,
     include,
@@ -234,6 +289,85 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     maxDepth,
     maxFileBytes,
   };
+}
+
+function parseAuditArgs(argv: readonly string[]): AuditArgs | { readonly command: 'help' } {
+  let root: string | undefined;
+  let semantic = false;
+  let packages = false;
+  let backend: AuditArgs['backend'] = 'ollama';
+  let baseUrl: string | undefined;
+  let model: string | undefined;
+  let maxArtifacts = 20;
+  let failOn: Severity | undefined;
+  let json = false;
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index] ?? '';
+    if (arg === '-h' || arg === '--help') return { command: 'help' };
+    if (arg === '--semantic') semantic = true;
+    else if (arg === '--packages') packages = true;
+    else if (arg === '--json') json = true;
+    else if (arg === '--backend') {
+      const value = requireValue(argv, ++index, arg);
+      if (value !== 'ollama' && value !== 'openai-compatible') {
+        throw new UsageError('INVALID_ARGUMENT', '--backend must be ollama or openai-compatible');
+      }
+      backend = value;
+    } else if (arg === '--base-url') baseUrl = requireValue(argv, ++index, arg);
+    else if (arg === '--model') model = requireValue(argv, ++index, arg);
+    else if (arg === '--max-artifacts') {
+      maxArtifacts = requirePositiveInt(requireValue(argv, ++index, arg), arg);
+    } else if (arg === '--fail-on') failOn = requireSeverity(requireValue(argv, ++index, arg));
+    else if (arg.startsWith('-')) throw new UsageError('UNKNOWN_FLAG', `unknown flag: ${arg}`);
+    else if (root !== undefined) {
+      throw new UsageError('EXTRA_ARGUMENT', `unexpected extra argument: ${arg}`);
+    } else root = arg;
+  }
+
+  if (!semantic && !packages) {
+    throw new UsageError('MISSING_ARGUMENT', 'audit requires --packages, --semantic or both');
+  }
+  return { command: 'audit', root, semantic, packages, backend, baseUrl, model, maxArtifacts, failOn, json };
+}
+
+function parseSandboxArgs(argv: readonly string[]): SandboxArgs | { readonly command: 'help' } {
+  const separator = argv.indexOf('--');
+  const options = separator === -1 ? argv : argv.slice(0, separator);
+  const workload = separator === -1 ? [] : argv.slice(separator + 1);
+  let root: string | undefined;
+  let imageDigest: string | undefined;
+  let hook: string | undefined;
+  let timeoutSeconds = 30;
+  let keep = false;
+  let json = false;
+
+  for (let index = 0; index < options.length; index += 1) {
+    const arg = options[index] ?? '';
+    if (arg === '-h' || arg === '--help') return { command: 'help' };
+    if (arg === '--keep') keep = true;
+    else if (arg === '--json') json = true;
+    else if (arg === '--hook') hook = requireValue(options, ++index, arg);
+    else if (arg === '--image-digest') imageDigest = requireValue(options, ++index, arg);
+    else if (arg === '--timeout') {
+      timeoutSeconds = requirePositiveInt(requireValue(options, ++index, arg), arg);
+      if (timeoutSeconds > 30) {
+        throw new UsageError('INVALID_ARGUMENT', '--timeout must be at most 30 seconds');
+      }
+    } else if (arg.startsWith('-')) {
+      throw new UsageError('UNKNOWN_FLAG', `unknown flag: ${arg}`);
+    } else if (root !== undefined) {
+      throw new UsageError('EXTRA_ARGUMENT', `unexpected extra argument: ${arg}`);
+    } else root = arg;
+  }
+
+  if (hook === undefined && (workload.length === 0 || workload.includes(''))) {
+    throw new UsageError('MISSING_ARGUMENT', 'sandbox requires --hook or a command after --');
+  }
+  if (hook !== undefined && separator !== -1) {
+    throw new UsageError('INVALID_ARGUMENT', '--hook and -- cannot be combined');
+  }
+  return { command: 'sandbox', root, workload, hook, imageDigest, timeoutSeconds, keep, json };
 }
 
 function parseLockArgs(argv: readonly string[]): ParsedArgs {

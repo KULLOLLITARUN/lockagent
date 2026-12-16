@@ -1,0 +1,12 @@
+id: AS-BH-011
+version: 1
+title: Uso de una herramienta de transferencia por red
+severity: medium
+confidence: medium
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: exec, argv: { matches: '^(\S*/)?(curl|wget|nc|ncat|socat|ssh|scp|rsync|ftp)( |$)' } }
+remediation: Comprueba que la transferencia es necesaria y que su destino está documentado.

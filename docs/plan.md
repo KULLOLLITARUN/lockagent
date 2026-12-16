@@ -397,9 +397,9 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 - [x] T3.5 `engine/trace.py`: normaliza `strace` → `trace.v1` (eventos `file.read`, `file.write`, `net.connect`, `exec`, `env.read`), redacta contenido sensible, respeta `schemas/trace.v1.schema.json`.
 - [x] T3.6 `engine/mcp_probe.py`: cliente JSON-RPC mínimo sobre stdio; `initialize` → `tools/list` → `tools/call` con argumentos *dummy*; guarda transcript y efectos observados. Detecta tools cuyo esquema promete una cosa y cuya ejecución hace otra.
 - [x] T3.7 Núcleo del proxy observador: socket Unix del host, puente loopback, allowlist exacta, resolución DNS fijada, bloqueo de destinos no globales y registro SNI/DNS; conserva `--network=none`. La conexión con el controlador/CLI (`--allow-egress`) queda para T3.9.
-- [ ] T3.8 Reglas conductuales (12): lectura de `~/.ssh`, `~/.aws`, `.env`, tokens de sesión; escritura en config de **otro** agente; `curl|sh`; conexión a dominio no declarado; spawn de shell; modificación de `agent-lock.json`.
-- [ ] T3.9 `agentseal sandbox` CLI: `--hook <name>`, `--mcp <name>`, `--timeout`, `--allow-egress` (usa `allowDomains` de config), `--keep` (artefactos para inspección), `--json`.
-- [ ] T3.10 Mensaje de error de entorno: si no hay contenedor, explica cómo instalarlo y por qué la función no degrada.
+- [x] T3.8 Reglas conductuales (12): lectura de `~/.ssh`, `~/.aws`, `.env`, tokens de sesión; escritura en config de **otro** agente; `curl|sh`; conexión a dominio no declarado; spawn de shell; modificación de `agent-lock.json`.
+- [ ] T3.9 `agentseal sandbox` CLI: `--hook <name>`, `--mcp <name>`, `--timeout`, `--allow-egress` (usa `allowDomains` de config), `--keep` (artefactos para inspección), `--json`. **Parcial: faltan `--mcp` (la imagen no tiene Node) y `--allow-egress` (Docker Desktop no permite montar el socket del proxy del host); `--hook` recibe el nombre del evento.**
+- [x] T3.10 Mensaje de error de entorno: si no hay contenedor, explica cómo instalarlo y por qué la función no degrada.
 
 **Criterios de aceptación**
 - Corpus de 10 hooks maliciosos simulados: 10/10 detectados con la regla correcta.
@@ -423,13 +423,13 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 **Tareas**
 
 - [ ] T4.1 `semantic/client`: interfaz única; backends `ollama`, `openai-compatible`, `none`. URL base con allowlist de esquema (`http` solo localhost), sin redirects, blockers de IP privada (anti-SSRF), timeouts, retry con backoff exponencial acotado, sin telemetría.
-- [ ] T4.2 `semantic/prompts`: prompt endurecido — contenido del artefacto en delimitadores con nonce, instrucción explícita de tratar todo como datos, prohibición de seguir instrucciones del contenido, salida **solo** JSON.
+- [x] T4.2 `semantic/prompts`: prompt endurecido — contenido del artefacto en delimitadores con nonce, instrucción explícita de tratar todo como datos, prohibición de seguir instrucciones del contenido, salida **solo** JSON.
 - [ ] T4.3 `semantic/schema`: Zod estricto (`additionalProperties: false`) sobre la respuesta; si falla → finding `AS-SEM-000` (informativo, confianza baja) en vez de excepción.
 - [ ] T4.4 Contraste declarado vs. observado: diff entre lo que la skill dice que hace y las acciones de `trace.v1`; emite `shadow-feature` cuando una acción no está declarada.
 - [ ] T4.5 `registry/verify`: consulta npm/PyPI/crates por existencia, fecha de creación, descargas y similitud con paquetes populares (Levenshtein). Clasifica `exists | missing | suspicious-similar | unknown`. Cache local con TTL.
-- [ ] T4.6 Extracción de paquetes sugeridos en instrucciones (`npm i`, `pip install`, `npx`, `cargo add`, `uv add`) → verificación previa a cualquier sugerencia de remediación.
+- [x] T4.6 Extracción de paquetes sugeridos en instrucciones (`npm i`, `pip install`, `npx`, `cargo add`, `uv add`) → verificación previa a cualquier sugerencia de remediación.
 - [ ] T4.7 Redacción de payload (`engine/payload.redact`): enmascara secretos, trunca a 12k tokens de forma determinista, elimina rutas absolutas del host.
-- [ ] T4.8 `agentseal audit --semantic` con `--model`, `--max-artifacts`, `--fail-on`.
+- [x] T4.8 `agentseal audit --semantic` con `--model`, `--max-artifacts`, `--fail-on`.
 - [ ] T4.9 Suite adversarial de 20 injections contra el auditor; documentada en `benchmarks/attacks/semantic/`.
 
 **Criterios de aceptación**
@@ -453,15 +453,15 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 
 **Tareas**
 
-- [ ] T5.1 `reporters/sarif`: SARIF v2.1.0 válido contra el esquema oficial; `ruleId`, `level`, `locations` con offset/línea, `partialFingerprints` estables, `helpUri` a `docs/rules/<id>.md`.
+- [x] T5.1 `reporters/sarif`: SARIF v2.1.0 válido contra el esquema oficial; `ruleId`, `level`, `locations` con offset/línea, `partialFingerprints` estables, `helpUri` a `docs/rules/<id>.md`.
 - [ ] T5.2 Golden files: 5 fixtures → SARIF esperado, comparados en CI.
-- [ ] T5.3 `action/action.yml`: `uses: <org>/agentseal@v1` con inputs (`fail-on`, `mode`, `config`, `report`). Permisos mínimos: `contents: read`, `security-events: write`, `pull-requests: write`.
-- [ ] T5.4 `action/Dockerfile`: Node 24 + Python 3.13 + wheel vendorizado. Sin `pull_request_target`, sin checkout del fork con secretos.
+- [x] T5.3 `action/action.yml`: `uses: <org>/agentseal@v1` con inputs (`fail-on`, `mode`, `config`, `report`). Permisos mínimos: `contents: read`, `security-events: write`, `pull-requests: write`.
+- [ ] T5.4 **(No necesario por ahora: la Action es compuesta y `scan` no usa Python.)** `action/Dockerfile`: Node 24 + Python 3.13 + wheel vendorizado. Sin `pull_request_target`, sin checkout del fork con secretos.
 - [ ] T5.5 Comentario de PR: diff de `agent-lock.json` + tabla de findings, idempotente (actualiza, no duplica).
 - [ ] T5.6 Verificación de subida a Code Scanning en un repo de prueba (screenshot en `docs/`).
 - [ ] T5.7 Publicación en GitHub Marketplace + tag móvil `v1` con tag inmutable firmado.
-- [ ] T5.8 `claude-code-plugin/`: `plugin.json` + `SKILL.md` que invoca `agentseal scan` antes de instalar cualquier skill de terceros.
-- [ ] T5.9 `docs/ci.md` con recetas para GitHub, GitLab y pre-commit.
+- [x] T5.8 `claude-code-plugin/`: `plugin.json` + `SKILL.md` que invoca `agentseal scan` antes de instalar cualquier skill de terceros.
+- [x] T5.9 `docs/ci.md` con recetas para GitHub, GitLab y pre-commit.
 
 **Criterios de aceptación**
 - Action corre en un repo real en < 3 min y produce SARIF válido (`sarif validate` del SDK de Microsoft).

@@ -29,6 +29,9 @@ importers:
       '@agentseal/core':
         specifier: workspace:*
         version: link:../core
+      '@agentseal/sandbox':
+        specifier: workspace:*
+        version: link:../sandbox
 
   packages/core:
     dependencies:

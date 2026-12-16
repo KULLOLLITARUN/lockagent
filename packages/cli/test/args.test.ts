@@ -185,3 +185,19 @@ describe('CLI arguments and configuration', () => {
     expect(resolveScanOptions(override, config).json).toBe(true);
   });
 });
+
+describe('sandbox arguments', () => {
+  it('keeps everything after -- as the workload', () => {
+    expect(parseArgs(['sandbox', 'repo', '--timeout', '5', '--', 'sh', '--keep'])).toMatchObject({
+      root: 'repo',
+      timeoutSeconds: 5,
+      keep: false,
+      workload: ['sh', '--keep'],
+    });
+  });
+
+  it('rejects a missing command and a timeout above the cap', () => {
+    expect(() => parseArgs(['sandbox', '.'])).toThrow('after --');
+    expect(() => parseArgs(['sandbox', '--timeout', '31', '--', 'true'])).toThrow('30');
+  });
+});

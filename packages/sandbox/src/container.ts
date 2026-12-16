@@ -65,14 +65,20 @@ export async function createSandboxRunCommand(
       '--network=none',
       '--read-only',
       '--cap-drop=ALL',
+      // For the root tracer only: switching to the workload user clears them.
+      '--cap-add=SETUID',
+      '--cap-add=SETGID',
+      '--cap-add=SYS_PTRACE',
+      '--cap-add=KILL',
+      '--cap-add=DAC_OVERRIDE',
       '--security-opt=no-new-privileges',
       '--pids-limit=128',
       '--memory=512m',
       '--cpus=1',
-      '--user=1000:1000',
+      '--user=0:0',
       '--tmpfs=/tmp:rw,noexec,nosuid,size=64m',
       `--mount=type=bind,source=${snapshot},target=/work,readonly`,
-      `--mount=type=bind,source=${output},target=/out`,
+      `--mount=type=bind,source=${output},target=/agentseal/out`,
       ...(proxySocket === undefined
         ? []
         : [

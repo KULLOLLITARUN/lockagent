@@ -52,6 +52,7 @@ export {
   type LoadRulesOptions,
   type RulePack,
 } from './rules/load.js';
+export { evaluateTrace, loadBehavioralRules } from './rules/behavioral.js';
 export {
   buildReport,
   evaluateInventory,

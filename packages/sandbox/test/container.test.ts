@@ -44,10 +44,10 @@ describe('createSandboxRunCommand', () => {
     expect(args).toContain('--pids-limit=128');
     expect(args).toContain('--memory=512m');
     expect(args).toContain('--cpus=1');
-    expect(args).toContain('--user=1000:1000');
+    expect(args).toContain('--user=0:0');
     expect(args).toContain('--tmpfs=/tmp:rw,noexec,nosuid,size=64m');
     expect(args).toContain(`--mount=type=bind,source=${resolvedSnapshot},target=/work,readonly`);
-    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/out`);
+    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/agentseal/out`);
     expect(args).toContain('--pull=never');
     expect(args).not.toContain('--env');
     expect(args).not.toContain('--env-file');

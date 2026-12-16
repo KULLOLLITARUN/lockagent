@@ -1,0 +1,12 @@
+id: AS-BH-009
+version: 1
+title: Acceso al endpoint de metadatos de la nube
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: net.connect, ipClass: [metadata] }
+remediation: El endpoint de metadatos entrega credenciales de la máquina. Ningún hook debe tocarlo.

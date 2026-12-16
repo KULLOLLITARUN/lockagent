@@ -6,8 +6,9 @@ import os
 import posixpath
 import re
 import stat
+import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import BinaryIO, Iterable
 
@@ -37,6 +38,10 @@ _PID_RE = re.compile(r"^\[pid\s+(?P<pid>\d+)\]\s+(?P<body>.*)$")
 _PLAIN_PID_RE = re.compile(r"^(?P<pid>\d+)\s+(?P<body>.*)$")
 _CALL_RE = re.compile(
     r"^(?P<name>[A-Za-z_][A-Za-z_0-9]*)\((?P<args>.*)\)\s+=\s+(?P<result>.*)$"
+)
+_UNFINISHED_RE = re.compile(r"^(?P<pid>\d+)\s+(?P<call>.*?)\s*<unfinished \.\.\.>\s*$")
+_RESUMED_RE = re.compile(
+    r"^(?P<pid>\d+)\s+(?:\d+\.\d+\s+)?<\.\.\. \w+ resumed>(?P<rest>.*)$"
 )
 _SIGNAL_RE = re.compile(r"^---\s+(?P<name>SIG[A-Z0-9]+)\b")
 _SECRET_ASSIGNMENT_RE = re.compile(
@@ -147,7 +152,7 @@ def _normalize_lines(
     parse_warnings = 0
     truncated = False
 
-    for line in lines:
+    for line in _join_resumed(lines):
         if line is None:
             parse_warnings += 1
             continue
@@ -253,6 +258,25 @@ def _bounded_lines(source: BinaryIO) -> Iterable[str | None]:
             yield None
         else:
             yield b"".join(parts).decode("utf-8", errors="replace")
+
+
+def _join_resumed(lines: Iterable[str | None]) -> Iterable[str | None]:
+    """Rejoin syscalls that `strace -f` splits when another process interrupts them."""
+    # ponytail: a joined call is ordered at its return, so a child's first events
+    # can precede the clone that names its parent; track clone entry if ppid matters.
+    pending: dict[str, str] = {}
+    for line in lines:
+        if line is None:
+            yield None
+        elif unfinished := _UNFINISHED_RE.match(line):
+            pending[unfinished["pid"]] = f"{unfinished['pid']} {unfinished['call']}"
+        elif (resumed := _RESUMED_RE.match(line)) and resumed["pid"] in pending:
+            yield pending.pop(resumed["pid"]) + resumed["rest"]
+        else:
+            yield line
+    # Never resumed (killed mid-call): the attempt still happened.
+    for call in pending.values():
+        yield f"{call}) = ?"
 
 
 def _parse_line(
@@ -843,3 +867,21 @@ def _write_events(path: Path, events: list[dict[str, object]]) -> None:
             temporary.unlink()
         except FileNotFoundError:
             pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = sys.argv[1:] if argv is None else argv
+    if len(arguments) != 2:
+        print("usage: python3 -m engine.trace <raw> <output>", file=sys.stderr)
+        return 2
+    try:
+        summary = normalize_trace(arguments[0], arguments[1])
+    except TraceError as error:
+        print(f"agentseal trace: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(asdict(summary)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

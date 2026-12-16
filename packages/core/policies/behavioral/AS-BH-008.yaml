@@ -1,0 +1,12 @@
+id: AS-BH-008
+version: 1
+title: Conexión de red a un destino público
+severity: high
+confidence: medium
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: net.connect, ipClass: [public] }
+remediation: Los hooks no deberían salir a la red. Si es imprescindible, documenta el destino.

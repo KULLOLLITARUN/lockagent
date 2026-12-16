@@ -46,12 +46,16 @@ class SandboxRunnerTests(unittest.TestCase):
             [
                 "/usr/bin/strace",
                 "-f",
+                "-u",
+                "agent",
                 "-ttt",
+                "-s",
+                "4096",
                 "-e",
                 "trace=%file,%net,%process,%signal",
                 "-qq",
                 "-o",
-                "/out/raw",
+                "/agentseal/out/raw",
                 "--",
                 "/work/my hook.sh",
                 ";",
@@ -109,7 +113,10 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertEqual(args[0][0], "/usr/bin/strace")
         self.assertEqual(args[0][-2:], ["--", "/work/hook.sh"])
         self.assertEqual(kwargs["cwd"], "/work")
-        self.assertEqual(kwargs["env"], {})
+        self.assertEqual(
+            kwargs["env"],
+            {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/home/agent"},
+        )
         self.assertIs(kwargs["stdin"], subprocess.DEVNULL)
         self.assertIsNot(kwargs["stdout"], kwargs["stderr"])
         self.assertTrue(kwargs["stdout"].closed)
@@ -122,7 +129,7 @@ class SandboxRunnerTests(unittest.TestCase):
         )
         self.assertEqual(
             Path(self.output_directory.name, "stdout.log").stat().st_mode & 0o777,
-            0o600,
+            0o644,
         )
         self.assertTrue(kwargs["start_new_session"])
         self.assertFalse(kwargs["shell"])
@@ -144,6 +151,8 @@ class SandboxRunnerTests(unittest.TestCase):
         self.assertEqual(
             popen.call_args.kwargs["env"],
             {
+                "PATH": "/usr/local/bin:/usr/bin:/bin",
+                "HOME": "/home/agent",
                 "HTTP_PROXY": "http://127.0.0.1:43210",
                 "HTTPS_PROXY": "http://127.0.0.1:43210",
                 "ALL_PROXY": "http://127.0.0.1:43210",
@@ -207,7 +216,7 @@ class SandboxRunnerTests(unittest.TestCase):
         with patch("sandbox.run_traced_command", return_value=result) as run:
             self.assertEqual(main(["--", "/work/hook.sh", "arg"]), 9)
 
-        run.assert_called_once_with(["/work/hook.sh", "arg"])
+        run.assert_called_once_with(["/work/hook.sh", "arg"], 30)
 
 
 if __name__ == "__main__":

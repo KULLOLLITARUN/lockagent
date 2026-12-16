@@ -801,6 +801,18 @@ export type CompiledPredicate =
       readonly sizeGreaterThan: number | null;
       readonly encodings: readonly Encoding[] | null;
     }
+  | {
+      readonly t: 'trace';
+      readonly kind: TraceEventKind;
+      readonly path: StringMatcher | null;
+      /** Tested against the argv joined with spaces. */
+      readonly argv: StringMatcher | null;
+      readonly host: StringMatcher | null;
+      readonly name: StringMatcher | null;
+      readonly port: number | null;
+      readonly ipClass: TraceMatch['ipClass'] | null;
+      readonly tool: string | null;
+    }
   | { readonly t: 'unavailable'; readonly context: ContextKey };
 
 export interface CompiledRule {
@@ -864,7 +876,22 @@ export function compilePredicate(predicate: Predicate): CompiledPredicate {
       encodings: predicate.artifact.encoding ?? null,
     };
   }
-  if ('trace' in predicate) return { t: 'unavailable', context: 'trace' };
+  if ('trace' in predicate) {
+    const { trace } = predicate;
+    const optional = (match: StringMatch | undefined) =>
+      match === undefined ? null : compileStringMatch(match);
+    return {
+      t: 'trace',
+      kind: trace.kind,
+      path: optional(trace.path),
+      argv: optional(trace.argv),
+      host: optional(trace.host),
+      name: optional(trace.name),
+      port: trace.port ?? null,
+      ipClass: trace.ipClass ?? null,
+      tool: trace.tool ?? null,
+    };
+  }
   if ('ast' in predicate) return { t: 'unavailable', context: 'ast' };
   if ('mcp' in predicate) return { t: 'unavailable', context: 'mcp' };
   return { t: 'unavailable', context: 'registry' };

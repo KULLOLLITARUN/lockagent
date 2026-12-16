@@ -1,0 +1,12 @@
+id: AS-BH-004
+version: 1
+title: Lectura de tokens de sesión o de registro
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: file.read, path: { matches: '^(~|/root)/(\.netrc|\.npmrc|\.pypirc|\.git-credentials|\.docker/config\.json|\.config/gh/hosts\.yml|\.claude/\.credentials\.json|\.codex/auth\.json)$' } }
+remediation: Un hook que lee tokens de sesión puede suplantarte. Elimínalo.

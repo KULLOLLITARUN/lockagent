@@ -1,0 +1,57 @@
+name: AgentSeal
+description: Scan the AI agent configuration of a repository and report to Code Scanning.
+
+inputs:
+  path:
+    description: Directory to scan. Code Scanning paths are relative to it.
+    default: .
+  fail-on:
+    description: 'Severity that fails the job: info, low, medium, high or critical.'
+    default: high
+  upload:
+    description: Upload the SARIF report to Code Scanning.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: 24
+
+    - name: Build AgentSeal
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: |
+        npx --yes pnpm@11.9.0 install --frozen-lockfile
+        npx --yes pnpm@11.9.0 build
+
+    # Inputs reach the script through the environment, never by interpolation.
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        CLI: ${{ github.action_path }}/../packages/cli/dist/main.js
+      run: |
+        status=0
+        node "$CLI" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --sarif > "$RUNNER_TEMP/agentseal.sarif" || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        # 0 and 1 produce a report; anything else is a failure to scan.
+        if [ "$status" -gt 1 ]; then exit "$status"; fi
+
+    # Pull requests from forks get a read-only token, so the upload may be refused.
+    - name: Upload to Code Scanning
+      if: inputs.upload == 'true'
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+      with:
+        sarif_file: ${{ runner.temp }}/agentseal.sarif
+        category: agentseal
+
+    - name: Fail on findings
+      shell: bash
+      env:
+        STATUS: ${{ steps.scan.outputs.status }}
+      run: exit "$STATUS"

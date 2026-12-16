@@ -1,0 +1,12 @@
+id: AS-BH-007
+version: 1
+title: Descarga de código remoto ejecutado en un shell
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: exec, argv: { matches: '(?i)\b(curl|wget)\b[^|]{0,200}\|\s*(sudo\s+)?(ba|z|da|k)?sh\b' } }
+remediation: Descarga a un archivo, verifica su hash y ejecútalo solo después de revisarlo.

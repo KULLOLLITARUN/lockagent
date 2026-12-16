@@ -17,14 +17,18 @@ from engine.egress_proxy import (
 
 
 STRACE_EXECUTABLE = "/usr/bin/strace"
+# The tracer stays root; the workload runs as this user and cannot touch it or /out.
+WORKLOAD_USER = "agent"
 SANDBOX_MARKER = "/etc/agentseal-sandbox"
 SANDBOX_MARKER_CONTENT = b"agentseal-sandbox-v1\n"
 SANDBOX_WORKING_DIRECTORY = "/work"
-OUTPUT_DIRECTORY = "/out"
-TRACE_OUTPUT = "/out/raw"
+OUTPUT_DIRECTORY = "/agentseal/out"
+TRACE_OUTPUT = "/agentseal/out/raw"
 WORKLOAD_STDOUT = "stdout.log"
 WORKLOAD_STDERR = "stderr.log"
 MAX_TIMEOUT_SECONDS = 30
+# Fixed values, never the host's. HOME does not exist, so home reads show up as ~/ in traces.
+WORKLOAD_ENVIRONMENT = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/home/agent"}
 
 
 class SandboxExecutionError(Exception):
@@ -53,7 +57,12 @@ def build_strace_command(command: Sequence[str]) -> list[str]:
     return [
         STRACE_EXECUTABLE,
         "-f",
+        "-u",
+        WORKLOAD_USER,
         "-ttt",
+        # The default of 32 characters would cut the command out of `sh -c "..."`.
+        "-s",
+        "4096",
         "-e",
         "trace=%file,%net,%process,%signal",
         "-qq",
@@ -112,11 +121,9 @@ def run_traced_command(
         proxy_bridge = start_local_proxy_bridge_if_available(egress_socket_path)
     except EgressProxyError as error:
         raise SandboxExecutionError("could not initialize the egress proxy") from error
-    environment = (
-        {}
-        if proxy_bridge is None
-        else proxy_environment(proxy_bridge.port)
-    )
+    environment = dict(WORKLOAD_ENVIRONMENT)
+    if proxy_bridge is not None:
+        environment.update(proxy_environment(proxy_bridge.port))
     try:
         with ExitStack() as output_files:
             try:
@@ -166,16 +173,22 @@ def run_traced_command(
 
 def _open_output_file(path: str) -> BinaryIO:
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-    descriptor = os.open(path, flags, 0o600)
+    descriptor = os.open(path, flags, 0o644)
     return os.fdopen(descriptor, "wb")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     command = list(sys.argv[1:] if argv is None else argv)
-    if command[:1] == ["--"]:
-        command = command[1:]
+    timeout_seconds: float = MAX_TIMEOUT_SECONDS
     try:
-        return run_traced_command(command).exit_code
+        if command and command[0].startswith("--timeout="):
+            timeout_seconds = float(command.pop(0).removeprefix("--timeout="))
+        if command[:1] == ["--"]:
+            command = command[1:]
+        return run_traced_command(command, timeout_seconds).exit_code
+    except ValueError:
+        print("agentseal sandbox: invalid timeout", file=sys.stderr)
+        return 125
     except SandboxExecutionError as error:
         print(f"agentseal sandbox: {error}", file=sys.stderr)
         return 125

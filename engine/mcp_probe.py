@@ -194,11 +194,11 @@ def _validate_transcript_path(
     if not path.is_absolute():
         raise McpProbeError("INVALID_PARAMS", "transcript path must be absolute")
     normalized_path = Path(os.path.normpath(path))
-    if normalized_path == Path("/out/raw"):
+    if normalized_path == Path("/agentseal/out/raw"):
         raise McpProbeError("INVALID_PARAMS", "transcript cannot replace the syscall trace")
     if not allow_host_process and not (
-        normalized_path == Path("/out")
-        or str(normalized_path).startswith("/out/")
+        normalized_path == Path("/agentseal/out")
+        or str(normalized_path).startswith("/agentseal/out/")
     ):
         raise McpProbeError(
             "PATH_ESCAPE", "transcript must remain inside the sandbox output directory"

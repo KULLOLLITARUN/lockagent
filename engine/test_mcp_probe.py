@@ -197,7 +197,7 @@ class McpProbeTests(unittest.TestCase):
             with self.assertRaises(McpProbeError) as raised:
                 probe_mcp(
                     ["untrusted-server"],
-                    "/out/mcp.jsonl",
+                    "/agentseal/out/mcp.jsonl",
                     cwd="/work/../../etc",
                 )
 

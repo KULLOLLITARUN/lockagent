@@ -267,6 +267,22 @@ class TraceNormalizationTests(unittest.TestCase):
                             )
                         )
 
+    def test_rejoins_calls_split_by_concurrent_processes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw"
+            output = Path(directory) / "trace.ndjson"
+            raw.write_text(
+                '11 1.0 execve("/bin/cat", ["cat"], 0x1 <unfinished ...>\n'
+                "10 1.1 wait4(-1,  <unfinished ...>\n"
+                "11 1.2 <... execve resumed>) = 0\n"
+                '12 1.3 openat(AT_FDCWD, "/work/a", O_RDONLY <unfinished ...>\n'
+            )
+            summary = normalize_trace(raw, output)
+            events = [json.loads(line) for line in output.read_text().splitlines()]
+
+        self.assertEqual(summary.parse_warnings, 0)
+        self.assertEqual([event["kind"] for event in events], ["exec", "file.read"])
+
 
 if __name__ == "__main__":
     unittest.main()
