@@ -15,9 +15,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24
+        # This runs in the caller's repository: no npm caching, which needs their lockfile.
+        package-manager-cache: false
 
     - name: Build AgentSeal
       shell: bash
@@ -45,7 +47,7 @@ runs:
     - name: Upload to Code Scanning
       if: inputs.upload == 'true'
       continue-on-error: true
-      uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: ${{ runner.temp }}/agentseal.sarif
         category: agentseal
