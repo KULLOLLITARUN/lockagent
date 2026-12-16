@@ -1,0 +1,38 @@
+# Dependabot opens pull requests; nothing merges without review.
+# A cooldown keeps freshly published versions out for a few days, which is
+# the window in which most hijacked releases are caught and pulled.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [patch]
+
+  # Workflows and the composite action. Updates bump the pinned SHA and the
+  # version comment together.
+  - package-ecosystem: github-actions
+    directories: [/, /action]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
