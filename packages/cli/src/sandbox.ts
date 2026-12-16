@@ -51,12 +51,6 @@ export async function runSandbox(args: SandboxArgs): Promise<SandboxResult> {
     throw new EnvironmentError('SANDBOX_UNAVAILABLE', 'the sandbox is disabled');
   }
   const digest = args.imageDigest ?? SANDBOX_IMAGE_DIGEST;
-  if (/^sha256:0{64}$/.test(digest)) {
-    throw new EnvironmentError(
-      'SANDBOX_IMAGE_UNPINNED',
-      'no sandbox image is published yet; run `make sandbox-image` and pass --image-digest',
-    );
-  }
 
   const run = await mkdtemp(join(tmpdir(), 'agentseal-sandbox-'));
   try {
@@ -86,10 +80,12 @@ export async function runSandbox(args: SandboxArgs): Promise<SandboxResult> {
       (error: { code?: unknown; stderr?: string }) => {
         // 125 is both "the runtime could not start the container" and "the runner refused".
         if (typeof error.code !== 'number' || error.code === 125) {
-          throw new EnvironmentError(
-            'SANDBOX_FAILED',
-            `container run failed: ${error.stderr?.trim() || message(error)}`,
-          );
+          const reason = error.stderr?.trim() || message(error);
+          // The run never pulls by itself, so a first run needs one explicit pull.
+          const hint = /No such image|image not known/i.test(reason)
+            ? `\nDownload it once with: ${runtime.runtime} pull ${SANDBOX_IMAGE_REFERENCE}@${digest}`
+            : '';
+          throw new EnvironmentError('SANDBOX_FAILED', `container run failed: ${reason}${hint}`);
         }
         stderr = error.stderr?.trim() ?? '';
         return error.code;

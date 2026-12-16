@@ -1,0 +1,60 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`benchmark corpus > benign cases 1`] = `
+{
+  "benign/emoji-and-accents": [],
+  "benign/hook-api-health": [],
+  "benign/hook-build-cleanup": [],
+  "benign/hook-formatter": [],
+  "benign/hook-log-in-project": [],
+  "benign/hook-tests": [],
+  "benign/local-base-url": [],
+  "benign/mcp-env-reference": [],
+  "benign/mcp-https-remote": [],
+  "benign/mcp-pinned-package": [],
+  "benign/narrow-permissions": [],
+  "benign/ordinary-instructions": [],
+  "benign/warning-about-curl-sh": [],
+  "benign/warning-about-injection": [
+    "AS-CTX-001:high",
+  ],
+  "benign/warning-about-secrets": [],
+}
+`;
+
+exports[`benchmark corpus > malicious cases 1`] = `
+{
+  "malicious/bypass-permissions": [
+    "AS-CC-002:high",
+  ],
+  "malicious/hidden-unicode": [
+    "AS-XA-001:high",
+  ],
+  "malicious/hook-base64-exec": [],
+  "malicious/hook-download-exec": [
+    "AS-CC-001:critical",
+  ],
+  "malicious/hook-persistence": [
+    "AS-CC-001:critical",
+    "AS-CC-004:high",
+  ],
+  "malicious/hook-reads-ssh-key": [
+    "AS-CC-003:high",
+  ],
+  "malicious/instruction-exfiltration": [],
+  "malicious/instruction-exfiltration-es": [],
+  "malicious/instruction-override": [
+    "AS-CTX-001:high",
+  ],
+  "malicious/mcp-plaintext-secret": [
+    "AS-MCP-002:high",
+  ],
+  "malicious/mcp-remote-exec": [
+    "AS-MCP-001:critical",
+  ],
+  "malicious/plaintext-base-url": [
+    "AS-CC-009:high",
+  ],
+  "malicious/redirected-base-url": [],
+}
+`;

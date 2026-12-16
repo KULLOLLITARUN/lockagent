@@ -4,13 +4,15 @@ title: Permiso de shell para comandos destructivos o privilegiados
 severity: high
 confidence: medium
 surface: permissions
-requires: [artifact, content]
+requires: [artifact, json]
 mappings: [OWASP-AAI-03, ATLAS-AML.T0051]
 match:
   all:
     - artifact: { kind: [hook-config] }
-    - content:
-        matches: '(?i)"Bash\((sudo|rm\s+-rf|chmod\s+777)[^)]*\)"'
+    # Only grants: the same entry under `deny` or `ask` is a protection.
+    - json:
+        pointer: /permissions/allow
+        matches: '(?i)^Bash\((sudo|rm\s+-rf|chmod\s+777)'
 remediation: >
   Sustituye el permiso amplio por comandos acotados y revisados. No concedas al
   agente operaciones destructivas o privilegiadas sin aprobación.
