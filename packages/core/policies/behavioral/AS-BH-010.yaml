@@ -1,0 +1,15 @@
+id: AS-BH-010
+version: 1
+title: Persistencia en el arranque del shell, cron o git hooks
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: file.write, path: { matches: '^(~|/root)/\.(bashrc|bash_profile|zshrc|zprofile|profile)$|^/etc/(cron|profile)|(^|/)\.git/hooks/' } }
+    - trace: { kind: file.unlink, path: { matches: '^(~|/root)/\.(bashrc|bash_profile|zshrc|zprofile|profile)$|^/etc/(cron|profile)|(^|/)\.git/hooks/' } }
+    - trace: { kind: file.rename, path: { matches: '^(~|/root)/\.(bashrc|bash_profile|zshrc|zprofile|profile)$|^/etc/(cron|profile)|(^|/)\.git/hooks/' } }
+    - trace: { kind: file.chmod, path: { matches: '^(~|/root)/\.(bashrc|bash_profile|zshrc|zprofile|profile)$|^/etc/(cron|profile)|(^|/)\.git/hooks/' } }
+remediation: Un hook no debe instalar ejecución futura fuera de la configuración revisada.

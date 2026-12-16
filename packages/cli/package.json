@@ -15,6 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@agentseal/core": "workspace:*"
+    "@agentseal/core": "workspace:*",
+    "@agentseal/sandbox": "workspace:*"
   }
 }

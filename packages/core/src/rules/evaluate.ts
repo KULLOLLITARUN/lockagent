@@ -6,9 +6,16 @@ import type {
   FactBundle,
   InventoryResult,
   RuleEvaluation,
+  TraceEvent,
   UnicodeKind,
 } from '../types.js';
-import type { CompiledPredicate, CompiledRule, JsonPrimitive, JsonTypeName } from './compile.js';
+import type {
+  CompiledPredicate,
+  CompiledRule,
+  JsonPrimitive,
+  JsonTypeName,
+  StringMatcher,
+} from './compile.js';
 
 export interface EvaluateOptions {
   /** Evidence items kept per finding. Default 10 (contract §4.3). */
@@ -169,14 +176,59 @@ function evalPredicate(
       }
       return pathOutcome(artifact);
     }
-    case 'count':
-      // `count` only quantifies `trace`, and the parser rejects anything else.
-      // Trace is unavailable until the sandbox engine lands, so rule-level
-      // gating removes every such rule before evaluation.
-      throw new Error('internal: count predicate evaluated without a trace context');
+    case 'trace': {
+      const events = (bundle.trace ?? []).filter((event) => traceMatches(predicate, event));
+      return events.length === 0 ? NO_MATCH : { ok: true, evidence: events.map(traceEvidence) };
+    }
+    case 'count': {
+      const inner = predicate.of;
+      if (inner.t !== 'trace') throw new Error('internal: count only quantifies trace');
+      const events = (bundle.trace ?? []).filter((event) => traceMatches(inner, event));
+      const field = predicate.distinct;
+      const total =
+        field === null
+          ? events.reduce((sum, event) => sum + event.count, 0)
+          : new Set(events.map((event) => JSON.stringify(event[field]))).size;
+      return total < predicate.atLeast
+        ? NO_MATCH
+        : { ok: true, evidence: events.map(traceEvidence) };
+    }
     case 'unavailable':
       throw new Error(`internal: predicate evaluated without the "${predicate.context}" context`);
   }
+}
+
+function traceMatches(
+  predicate: Extract<CompiledPredicate, { readonly t: 'trace' }>,
+  event: TraceEvent,
+): boolean {
+  const text = (matcher: StringMatcher | null, value: string | undefined) =>
+    matcher === null || (value !== undefined && matcher.test(value));
+  return (
+    event.kind === predicate.kind &&
+    text(predicate.path, event.path) &&
+    text(predicate.argv, event.argv?.join(' ')) &&
+    text(predicate.host, event.host) &&
+    text(predicate.name, event.name) &&
+    (predicate.port === null || event.port === predicate.port) &&
+    (predicate.ipClass == null ||
+      (event.ipClass !== undefined && predicate.ipClass.includes(event.ipClass))) &&
+    (predicate.tool === null || event.tool === predicate.tool)
+  );
+}
+
+function traceEvidence(event: TraceEvent): Evidence {
+  const target =
+    event.argv?.join(' ') ??
+    event.path ??
+    (event.host === undefined ? event.name : `${event.host}:${event.port ?? ''}`);
+  return {
+    type: 'trace',
+    seq: event.seq,
+    kind: event.kind,
+    // Chosen by the untrusted workload: escape control characters and bound it.
+    summary: JSON.stringify((target ?? '').slice(0, 200)).slice(1, -1),
+  };
 }
 
 function pathOutcome(artifact: Artifact): Outcome {

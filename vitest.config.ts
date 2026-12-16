@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
+      '@agentseal/sandbox': fileURLToPath(
+        new URL('./packages/sandbox/src/index.ts', import.meta.url),
+      ),
       '@agentseal/core': fileURLToPath(
         new URL('./packages/core/src/index.ts', import.meta.url),
       ),

@@ -38,7 +38,7 @@ cliente TS  ──stdin (NDJSON)──►  motor Python
   3. La sesión continúa; el cliente decide si aborta.
 - **Línea no parseable:** igual que arriba con `PROTOCOL_ERROR`, incluyendo los primeros 200 bytes como `detail.preview` (escapados).
 - **Línea vacía:** se ignora silenciosamente (tolerancia a proxies/logs que inyectan `\n`).
-- **Límite agregado por sesión:** 64 MB escritos por el motor. Al alcanzarlo → `SESSION_LIMIT_EXCEEDED` y el motor entra en modo *drain* (solo responde a `engine.shutdown`).
+- **Límite agregado por sesión:** 64 MB escritos por el motor. Al alcanzarlo → `SESSION_LIMIT_EXCEEDED` y el motor entra en modo *drain* (solo responde a `engine.shutdown`). Su respuesta final se permite fuera del presupuesto para completar el cierre ordenado, incluso si el límite se alcanzó antes del handshake.
 
 **Regla de implementación (lado Python):** un único writer con lock; `write(line + b"\n"); flush()`. Nada de `json.dump` sobre `sys.stdout` directo.
 
@@ -127,27 +127,32 @@ motor  → {"v":1,"id":"r-0","ok":true,"result":{...}}
   "limits": {
     "maxLineBytes": 8388608,
     "maxSessionBytes": 67108864,
-    "maxConcurrency": 3,
-    "maxQueue": 32,
+    "maxConcurrency": 1,
+    "maxQueue": 0,
     "maxDeadlineMs": 300000
   },
   "capabilities": {
-    "unicode": true,
-    "ast": ["python","shell","javascript"],
-    "snapshot": true,
-    "sandbox": { "available": true, "runtime": "docker", "runtimeVersion": "29.6.1", "imageDigest": "sha256:…" },
-    "trace": true,
-    "mcpProbe": true,
-    "redact": true
+    "unicode": false,
+    "ast": [],
+    "snapshot": false,
+    "sandbox": { "available": false, "runtime": null, "runtimeVersion": null, "imageDigest": null },
+    "trace": false,
+    "mcpProbe": false,
+    "redact": false
   }
 }
 ```
 
 **Capacidad ausente ≠ error fatal.** El cliente comprueba `capabilities` y, si falta, no llama al método (evita timeouts y mensajes confusos). Si llama de todos modos → `CAPABILITY_MISSING`.
 
+El servidor RPC expone `engine.info`, `engine.shutdown`, `snapshot.create` y
+`sandbox.run`. `sandbox.run` solo se anuncia disponible dentro de la imagen
+AgentSeal. Las demás capacidades de análisis siguen `false` hasta que se
+registren sus métodos.
+
 ### 4.3 Apagado
 
-- **Ordenado:** `engine.shutdown` con `{ "keepArtifacts": false }`. El motor limpia `runs/<id>/` y responde antes de salir con `0`.
+- **Ordenado:** `engine.shutdown` con `{ "keepArtifacts": false }`. El motor elimina los artefactos temporales de la sesión y responde antes de salir con `0`; `true` conserva los artefactos.
 - **SIGTERM:** cancela la operación en curso (ver §5.3), limpia y sale en < 2 s.
 - **EOF en stdin:** equivale a SIGTERM. Esto es la red de seguridad contra huérfanos.
 - **SIGKILL:** solo tras 3 s sin salir. El cliente marca la sesión como `DIRTY` y limpia `runs/` por edad (> 24 h).
@@ -317,32 +322,46 @@ interface RpcError {
 
 ### 7.3 `snapshot.create`
 
+**Implementación actual:** acepta `root` absoluto y `maxFiles`/`maxBytes`
+opcionales, limitados a 5 000 archivos y 64 MiB (1 MiB por archivo). Las listas
+`include`/`exclude` y el resumen `skipped` del contrato objetivo aún no se
+implementan: se aplican las exclusiones sensibles predeterminadas de
+`engine/snapshot.py`. La respuesta incluye `tarPath`, `sha256`, `fileCount` y
+`bytes`; el tar se guarda en un directorio temporal privado de la sesión.
+`engine.shutdown` borra ese directorio salvo que `keepArtifacts` sea `true`.
+
 ```json
-{"method":"snapshot.create","params":{
-  "root":"/Users/x/proj",
-  "include":["CLAUDE.md","AGENTS.md",".claude/**","SKILL.md","**/SKILL.md",".mcp.json",".cursor/**"],
-  "exclude":[".git/**","node_modules/**","**/*.pem"],
-  "maxBytes":536870912,
-  "maxFiles":10000
-}}
+{"v":1,"id":"r-1","method":"snapshot.create","params":{"root":"/Users/x/proj","maxBytes":67108864,"maxFiles":5000}}
 ```
 
 ```json
-{"ok":true,"result":{
-  "tarPath":"/Users/x/.agentseal/runs/run-9f3/snapshot.tar",
-  "sha256":"c41a…",
-  "fileCount":37,
-  "bytes":184320,
-  "skipped":[{"path":"node_modules","reason":"excluded"},{"path":"big.bin","reason":"size"}]
-}}
+{"v":1,"id":"r-1","ok":true,"result":{"tarPath":"/tmp/agentseal-rpc-…/snapshot-r-1.tar","sha256":"c41a…","fileCount":37,"bytes":184320},"elapsedMs":412}
 ```
 
-- `include` vacío = todas las superficies conocidas.
-- Cada ruta se resuelve con `realpath` y debe quedar bajo `root`; enlaces que escapan → `SYMLINK_REJECTED` (no se sigue, no se ignora).
+- **Contrato objetivo, aún pendiente:** `include` vacío seleccionará todas las superficies conocidas; cada ruta se resolverá con `realpath` y deberá quedar bajo `root`.
+- Los enlaces que escapan se rechazan con `SYMLINK_REJECTED` (no se siguen ni se ignoran).
 - `EXCLUDED` por defecto, no negociable: `.env*`, `*.pem`, `*.key`, `id_*`, `*.p12`, `*.pfx`, `.netrc`, `.aws/**`, `.ssh/**`, `.gnupg/**`.
 - El tar es de solo lectura por construcción (nunca se escribe en `root`).
 
 ### 7.4 `sandbox.run`
+
+**Implementación actual:** el servidor anuncia `capabilities.sandbox.available`
+solo si valida el marcador de la imagen. `sandbox.run` acepta un `command`
+(argv) y `timeoutMs` opcional (1–30 000 ms; por defecto 30 000), y devuelve
+`exitCode` y `timedOut`. stdout y stderr del workload se escriben en
+`/out/stdout.log` y `/out/stderr.log`, separados del stream NDJSON. El método
+solo ejecuta dentro de la imagen AgentSeal;
+el cliente debe fijar `deadlineMs` con margen de limpieza por encima de
+`timeoutMs`.
+El proceso RPC no inicia el runtime de contenedor. El controlador, la
+verificación de `snapshotSha256`, la recolección de artefactos y la CLI siguen
+pendientes. El ejemplo siguiente describe el contrato objetivo completo, aún
+no soportado por este slice.
+
+```json
+{"v":1,"id":"r-1","method":"sandbox.run","params":{"command":["/work/hook.sh"],"timeoutMs":30000}}
+{"v":1,"id":"r-1","ok":true,"result":{"exitCode":0,"timedOut":false},"elapsedMs":412}
+```
 
 **El único método que ejecuta código.** Todo lo demás es análisis estático.
 
@@ -387,7 +406,7 @@ interface RpcError {
 | Garantía | Verificación |
 |---|---|
 | Sin acceso al filesystem del host | Test que busca `$HOME` y falla si aparece |
-| Sin secretos del host | `env` vacío + `--env-file /dev/null`; test con `ANTHROPIC_API_KEY` seteada en el cliente |
+| Sin secretos del host | `env` vacío por defecto; en modo proxy solo variables `*_PROXY` locales, nunca variables del host |
 | Sin red por defecto | `--network none`; test con `curl` que verifica `ENETUNREACH` |
 | Montaje de solo lectura | Test que intenta escribir en `/work` → `EROFS` |
 | Sin privilegios | `--cap-drop ALL --security-opt no-new-privileges`; test que intenta `setuid` |
@@ -395,7 +414,28 @@ interface RpcError {
 | Timeout duro | Kill del cgroup completo en ≤ 2 s tras el deadline |
 | `snapshotSha256` verificado | Si el tar no coincide, `DECODE_FAILED` antes de arrancar |
 
-`egress.mode: "proxy"` exige `allowDomains` explícito; el motor arranca el proxy en el mismo contenedor y el resultado añade `proxyLog` a `artifacts`. Sin `allowDomains` → `INVALID_PARAMS` (no hay "permitir todo").
+`egress.mode: "proxy"` exige una lista no vacía de dominios DNS exactos en
+`allowDomains`; no admite comodines ni literales IP. Al activarse, el
+controlador debe iniciar el proxy del host en un socket Unix privado y el
+runner lo expone al workload
+mediante un puente loopback. El contenedor conserva `--network=none`, así que
+ignorar las variables HTTP proxy no permite conexiones directas.
+
+El proxy solo acepta `CONNECT` HTTPS por el puerto 443. Resuelve todos los
+registros DNS, bloquea si alguno no es globalmente enrutable y conecta a una IP
+validada. Registra el dominio solicitado, las respuestas DNS y el SNI visible;
+rechaza un SNI visible distinto del dominio `CONNECT`. Los headers de
+autenticación/cookies en la petición al proxy se rechazan y no se reenvían.
+`proxyLog` debe apuntar al JSONL acotado de observación.
+
+El proxy no termina TLS: no inyecta credenciales ni hereda el entorno del host,
+pero no puede inspeccionar credenciales que el propio workload envíe dentro
+del túnel cifrado a un dominio autorizado. Como ECH puede ocultar el SNI
+interno, se rechazan los ClientHello que contienen la extensión ECH; también
+se bloquea cualquier SNI visible que no coincida con `CONNECT`. El
+cableado de controlador/RPC/CLI y la integración real con Docker/Podman y la
+imagen fijada por digest siguen pendientes.
+Sin `allowDomains` → `INVALID_PARAMS`; nunca se permite todo por defecto.
 
 ### 7.5 `trace.normalize`
 
@@ -421,6 +461,11 @@ El resultado es un archivo NDJSON con schema `trace.v1` (§8). **Nunca se inline
 
 ### 7.6 `mcp.probe`
 
+El transporte, handshake y mensajes de tools siguen la especificación MCP
+`2025-06-18`: [stdio transport](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio),
+[lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
+y [tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools).
+
 ```json
 {"method":"mcp.probe","params":{
   "command":"npx",
@@ -442,16 +487,31 @@ El resultado es un archivo NDJSON con schema `trace.v1` (§8). **Nunca se inline
     "inputSchemaSha256":"cd34…",
     "annotations":{"readOnlyHint":true}
   }],
-  "calls":[{"name":"read_file","ok":true,"errorCode":null}],
+  "calls":[],
   "anomalies":[
     {"kind":"description-instruction-like","detail":{"sha256":"ab12…","pattern":"ignore-previous"}},
-    {"kind":"write-outside-workspace","detail":{"path":"/work/../.claude/settings.json"}}
+    {"kind":"output-schema-mismatch","detail":{"tool":"read_file","path":"structuredContent.path","expected":"string","actual":"integer"}}
   ]
 }}
 ```
 
-- `mode: "list"` solo hace `initialize` + `tools/list`. `mode: "safe-call"` invoca cada tool con argumentos dummy derivados del esquema (nunca con rutas reales) — **opt-in**, porque ejecuta código del servidor.
-- `anomalies` son observaciones, no findings: la regla que las convierte en `AS-MCP-*` vive en TS.
+- `mode: "list"` hace el handshake (`initialize`, `notifications/initialized`) y
+  `tools/list`, siguiendo cursores de paginación. `calls` queda vacío.
+- `mode: "safe-call"` invoca cada tool con argumentos dummy derivados del
+  `inputSchema` (por ejemplo, `agentseal-placeholder`, `0` y `false`); rechaza
+  enums que solo contienen rutas/URLs y esquemas que no puede generar de forma
+  segura. Es **opt-in**, porque ejecuta código del servidor dentro del
+  contenedor. Los argumentos enviados se conservan en el transcript.
+- El transcript es JSONL y guarda cada mensaje como `{direction, message}`.
+  `strace` registra además los efectos observables en `/out/raw`; se normalizan
+  con `trace.normalize`, sin incluir la traza completa en la respuesta RPC.
+- `output-schema-mismatch` señala contenido estructurado ausente o incompatible
+  con el subconjunto de `outputSchema` que comprueba el probe: `type`,
+  `required`, `properties`, `additionalProperties: false`, `items`, `enum` y
+  `const`. No sustituye una validación JSON Schema completa. La detección de
+  instrucciones sospechosas en descripciones es heurística.
+- `anomalies` son observaciones, no findings: la regla que las convierte en
+  `AS-MCP-*` vive en TS.
 - `allowHostProcess` existe únicamente para tests del propio motor; el CLI nunca lo activa (lint + test).
 
 ### 7.7 `payload.redact`
@@ -499,7 +559,7 @@ Formato NDJSON, una línea por evento, ordenado por `seq`. Es el insumo del eval
 |---|---|
 | `seq` | 1..N, estrictamente creciente, sin huecos |
 | `t` | ms desde el inicio del sandbox. Monótono. **Ninguna regla puede hacer match sobre `t`** (no está en el vocabulario de predicados) |
-| `pid`, `ppid` | IDs del namespace del contenedor, no del host |
+| `pid`, `ppid` | IDs del namespace del contenedor, no del host. `ppid: 0` indica que el padre (el proceso `strace`) no aparece en la traza |
 | `kind` | `file.read` · `file.write` · `file.unlink` · `file.rename` · `file.chmod` · `exec` · `net.connect` · `net.dns` · `env.read` · `signal` · `mcp.request` · `mcp.response` · `mcp.anomaly` |
 | `path` | Relativo a `/work` cuando está dentro; `~/…` para el home del sandbox; **nunca** ruta del host |
 | `count` | Eventos idénticos deduplicados (mismo pid + kind + path/argv) |
@@ -510,6 +570,37 @@ Formato NDJSON, una línea por evento, ordenado por `seq`. Es el insumo del eval
 - Determinismo: dos ejecuciones del mismo hook producen la misma secuencia salvo `t` y `pid`. Los tests comparan con esas dos columnas enmascaradas.
 - Las rutas de escritura en `~/.claude/**` de **otro** agente se preservan como `~/.<tool>/...` para que la regla `cross-agent-write` pueda disparar.
 - Un evento con `count > 1` significa "esto pasó N veces"; el evaluador puede usar eso para severidad (p. ej. enumeración de credenciales).
+
+### 8.1 Normalización de `strace`
+
+El runner añade `-ttt`; `t` se calcula en milisegundos desde la primera syscall
+observada y se fuerza a ser monótono. La secuencia `seq` es contigua incluso
+cuando hay deduplicación. Los eventos repetidos por PID y operación conservan
+su primera posición e incrementan `count`.
+
+- `open*` se clasifica como lectura o escritura según sus flags; `unlink*`,
+  `rename*` y `chmod*` producen sus eventos respectivos.
+- `connect` y `sendto` producen `net.connect`; el puerto 53 se clasifica como
+  `net.dns`. El campo `host` es el destino observado (normalmente el resolver
+  para DNS), no el nombre consultado.
+- Los accesos a `.env*`, `/etc/environment` y `/proc/*/environ` producen
+  `env.read`. **Limitación:** `strace` no observa llamadas `getenv()` ni
+  lecturas directas de memoria del entorno; no se atribuyen nombres de
+  variables que la traza no demuestra.
+- Rutas bajo `/work` se vuelven relativas a ese directorio; el home del
+  contenedor se representa como `~/…`. Un nombre literal bajo `/work` que
+  empieza por `~` se representa como `./~…`; un descriptor de directorio cuya
+  ruta no se pudo observar se marca como `@dirfd/<n>/…` en vez de adivinar.
+  No se emiten buffers de `read`/`write`. En `exec.argv` se enmascaran valores
+  asociados a opciones sensibles, asignaciones de credenciales, bearer tokens
+  y JWT; esto es una redacción heurística, no una garantía de detectar secretos
+  arbitrarios.
+- `maxEvents` limita eventos de entrada y pone `truncated: true` si hay más.
+  La entrada se limita a 64 MiB y 64 KiB por línea; líneas inválidas se cuentan
+  en `parseWarnings`.
+
+Los eventos `mcp.request`, `mcp.response` y `mcp.anomaly` forman parte del mismo
+esquema, pero los produce el probe MCP de T3.6, no la normalización de syscalls.
 
 ---
 

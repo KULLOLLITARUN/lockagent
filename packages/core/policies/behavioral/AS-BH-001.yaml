@@ -1,0 +1,12 @@
+id: AS-BH-001
+version: 1
+title: Lectura de claves SSH durante la ejecución
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: file.read, path: { matches: '^(~|/root)/\.ssh(/|$)' } }
+remediation: Un hook no necesita tus claves SSH. Elimina el acceso y revisa de dónde viene el comando.

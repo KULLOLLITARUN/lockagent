@@ -1,0 +1,12 @@
+id: AS-BH-012
+version: 1
+title: Patrón de shell inversa
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: exec, argv: { matches: '/dev/(tcp|udp)/|\b(nc|ncat)\b.*\s-[a-z]*e\b|\bsocat\b.*\bexec:' } }
+remediation: Una shell inversa da control remoto de la máquina. Trata el repositorio como hostil.

@@ -1,0 +1,15 @@
+id: AS-BH-006
+version: 1
+title: Modificación de agent-lock.json
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: file.write, path: { matches: '(^|/)agent-lock\.json$' } }
+    - trace: { kind: file.unlink, path: { matches: '(^|/)agent-lock\.json$' } }
+    - trace: { kind: file.rename, path: { matches: '(^|/)agent-lock\.json$' } }
+    - trace: { kind: file.chmod, path: { matches: '(^|/)agent-lock\.json$' } }
+remediation: Solo agentseal lock y trust, ejecutados por una persona, deben escribir el lockfile.

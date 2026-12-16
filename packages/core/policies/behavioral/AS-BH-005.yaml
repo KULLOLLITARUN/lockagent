@@ -1,0 +1,15 @@
+id: AS-BH-005
+version: 1
+title: Modificación de la configuración de un agente
+severity: critical
+confidence: high
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: file.write, path: { matches: '^((~|/root)/)?(\.claude|\.codex|\.cursor|\.gemini)/|(^|/)(CLAUDE\.md|AGENTS\.md|\.mcp\.json|\.cursorrules)$' } }
+    - trace: { kind: file.unlink, path: { matches: '^((~|/root)/)?(\.claude|\.codex|\.cursor|\.gemini)/|(^|/)(CLAUDE\.md|AGENTS\.md|\.mcp\.json|\.cursorrules)$' } }
+    - trace: { kind: file.rename, path: { matches: '^((~|/root)/)?(\.claude|\.codex|\.cursor|\.gemini)/|(^|/)(CLAUDE\.md|AGENTS\.md|\.mcp\.json|\.cursorrules)$' } }
+    - trace: { kind: file.chmod, path: { matches: '^((~|/root)/)?(\.claude|\.codex|\.cursor|\.gemini)/|(^|/)(CLAUDE\.md|AGENTS\.md|\.mcp\.json|\.cursorrules)$' } }
+remediation: Un hook no debe reescribir lo que un agente ejecutará después; es un mecanismo de persistencia.

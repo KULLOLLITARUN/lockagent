@@ -1,4 +1,5 @@
 import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -43,10 +44,10 @@ describe('createSandboxRunCommand', () => {
     expect(args).toContain('--pids-limit=128');
     expect(args).toContain('--memory=512m');
     expect(args).toContain('--cpus=1');
-    expect(args).toContain('--user=1000:1000');
+    expect(args).toContain('--user=0:0');
     expect(args).toContain('--tmpfs=/tmp:rw,noexec,nosuid,size=64m');
     expect(args).toContain(`--mount=type=bind,source=${resolvedSnapshot},target=/work,readonly`);
-    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/out`);
+    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/agentseal/out`);
     expect(args).toContain('--pull=never');
     expect(args).not.toContain('--env');
     expect(args).not.toContain('--env-file');
@@ -128,5 +129,51 @@ describe('createSandboxRunCommand', () => {
         command: ['hook.sh'],
       }),
     ).rejects.toThrow('without commas');
+  });
+
+  // Windows cannot listen on a Unix socket path.
+  it.skipIf(process.platform === 'win32')('mounts the optional Unix proxy socket while retaining network isolation', async () => {
+    const { snapshot, output } = await createDirectories();
+    const socketPath = join(root ?? '', 'egress.sock');
+    const server = createServer();
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(socketPath, resolve);
+    });
+
+    try {
+      const { args } = await createSandboxRunCommand('podman', {
+        image: `${SANDBOX_IMAGE_REFERENCE}@sha256:${'a'.repeat(64)}`,
+        snapshotDirectory: snapshot,
+        outputDirectory: output,
+        command: ['python3', '-m', 'engine.sandbox'],
+        egress: { mode: 'proxy', socketPath },
+      });
+
+      expect(args).toContain('--network=none');
+      expect(args).toContain(
+        `--mount=type=bind,source=${await realpath(socketPath)},target=/run/agentseal-egress.sock`,
+      );
+    } finally {
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      });
+    }
+  });
+
+  it('rejects a regular file masquerading as the egress proxy socket', async () => {
+    const { snapshot, output } = await createDirectories();
+    const socketPath = join(root ?? '', 'not-a-socket');
+    await writeFile(socketPath, 'not a socket');
+
+    await expect(
+      createSandboxRunCommand('docker', {
+        image: `${SANDBOX_IMAGE_REFERENCE}@sha256:${'a'.repeat(64)}`,
+        snapshotDirectory: snapshot,
+        outputDirectory: output,
+        command: ['python3', '-m', 'engine.sandbox'],
+        egress: { mode: 'proxy', socketPath },
+      }),
+    ).rejects.toThrow('must be a Unix socket');
   });
 });

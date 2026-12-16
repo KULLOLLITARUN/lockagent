@@ -1,5 +1,5 @@
 import { sha256Text } from '../digest/sha256.js';
-import { SEVERITY_ORDER, type Artifact, type Evidence, type Finding, type Rule } from '../types.js';
+import { SEVERITY_ORDER, type Artifact, type Evidence, type Finding, type FindingSource, type Rule } from '../types.js';
 
 /**
  * Turn a matched rule into a finding.
@@ -9,15 +9,16 @@ import { SEVERITY_ORDER, type Artifact, type Evidence, type Finding, type Rule }
  */
 export function buildFinding(
   rule: Rule,
-  artifact: Artifact,
+  artifact: Pick<Artifact, 'path' | 'provider'>,
   evidence: readonly Evidence[],
+  source: FindingSource = 'static',
 ): Finding {
   return {
     ruleId: rule.id,
     severity: rule.severity,
     confidence: rule.confidence,
     surface: rule.surface,
-    source: 'static',
+    source,
     artifact: { path: artifact.path, provider: artifact.provider },
     evidence,
     message: rule.title,

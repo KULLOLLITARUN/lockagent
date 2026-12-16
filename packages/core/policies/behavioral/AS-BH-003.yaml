@@ -1,0 +1,12 @@
+id: AS-BH-003
+version: 1
+title: Lectura de secretos de entorno (.env o environ)
+severity: high
+confidence: medium
+surface: hooks
+requires: [trace]
+mappings: [OWASP-AAI-04, ATLAS-AML.T0080]
+match:
+  any:
+    - trace: { kind: env.read, name: { matches: '^(dotenv|environ|environment)$' } }
+remediation: Los hooks no deben leer archivos .env ni el entorno de otros procesos.

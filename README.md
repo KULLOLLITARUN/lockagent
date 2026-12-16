@@ -1,17 +1,16 @@
 # AgentSeal
 
-**Status: early alpha (`0.1.0-alpha`).** Today this is a static scanner and
-lockfile generator: it discovers agent configuration surfaces, evaluates
+**Status: early alpha (`0.1.0-alpha`).** Today this is a static scanner,
+lockfile generator and experimental behavioral sandbox: it discovers agent configuration surfaces, evaluates
 bundled YAML rules, reports findings and Unicode facts, and supports strict
 configuration, report baselines, and lockfiles with local review annotations.
-There is no behavioral sandbox or security guarantee. Do not rely on it to
-protect anything.
+There is no security guarantee. Do not rely on it to protect anything.
 
 AgentSeal aims to close a gap that static scanners leave open by inventorying
 the surfaces an AI coding agent **executes** when it opens a repository
 (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.claude/settings.json`, hooks,
-`SKILL.md`, `.mcp.json`). Behavioral dry-run analysis in a container with no
-secrets is planned, but is not implemented yet.
+`SKILL.md`, `.mcp.json`). The sandbox runs them in a container with no
+secrets and no network.
 
 ## What works today
 
@@ -26,8 +25,11 @@ secrets is planned, but is not implemented yet.
 | Strict v1 config and report baselines | ✅ |
 | Console reporter (artifact grouping, severity colors, `--quiet`) | ✅ |
 | `agent-lock.json` (raw SHA-256, modes, local review annotations) | ✅ |
-| Dry-run sandbox (Docker + strace + MCP probe) | ⛔ |
-| Semantic audit, SARIF, GitHub Action | ⛔ |
+| Dry-run sandbox for commands and Claude Code hooks (Docker + strace) | 🧪 |
+| 12 behavioral rules over the sandbox trace | 🧪 |
+| Sandbox MCP probe and egress allowlist from the CLI | ⛔ |
+| SARIF output (`scan --sarif`), GitHub Action, Claude Code plugin ([docs/ci.md](docs/ci.md)) | 🧪 |
+| `audit --packages` (nonexistent packages) and `audit --semantic` (LLM review) | 🧪 |
 
 ## Quick start
 
@@ -42,6 +44,25 @@ node packages/cli/dist/main.js diff /path/to/old/agent-lock.json /path/to/new/ag
 node packages/cli/dist/main.js trust CLAUDE.md
 node packages/cli/dist/main.js trust --all --yes
 ```
+
+### Behavioral sandbox (experimental)
+
+No image is published yet, so build it locally and pass the digest it prints:
+
+```bash
+make sandbox-image
+node packages/cli/dist/main.js sandbox /path/to/repo --image-digest sha256:<digest> -- sh .claude/hooks/example.sh
+```
+
+It snapshots the repository, runs the command in a network-less container under
+`strace`, lists what it executed, wrote and tried to reach, and reports findings
+from the rules in `packages/core/policies/behavioral/`. It exits 1 when one
+reaches the configured `failOn` severity. `--hook <event>` (for example
+`--hook PreToolUse`) runs the repository's Claude Code command hooks for that
+event instead of a command after `--`; hooks receive no input on stdin, and the
+image only has `sh` and Python. The workload runs as a
+different user than the tracer and cannot write the trace, but a clean trace is
+still not proof of safety.
 
 `lock` writes or atomically refreshes `<root>/agent-lock.json`. It records
 relative paths, raw and diagnostic hashes, modes, providers, and initial
@@ -68,6 +89,21 @@ both versions is reported separately.
 confirmation. The reviewer name is read from `git config user.name`.
 `reviewed` is a local review annotation, not an authenticated identity or a
 cryptographic signature.
+
+## Audit (opt-in, uses the network)
+
+```bash
+node packages/cli/dist/main.js audit /path/to/repo --packages
+node packages/cli/dist/main.js audit /path/to/repo --semantic --model <ollama-model>
+```
+
+`--packages` sends the package names found in agent files to npm, PyPI and
+crates.io and reports the ones that do not exist (a private package also shows
+up). `--semantic` sends those files, with common secret patterns and your home
+path masked, to the model you name: Ollama on localhost by default, or
+`--backend openai-compatible --base-url https://…` with `AGENTSEAL_API_KEY`.
+The redaction is best effort. The model's findings are capped at `medium`, and a
+hostile file can still talk it into reporting nothing.
 
 ## Configuration and baselines
 
@@ -121,6 +157,7 @@ docs/           plan, frozen contracts, inventory and RPC specs
 ## Documentation
 
 - [`docs/plan.md`](docs/plan.md) — full execution plan
+- [`docs/ci.md`](docs/ci.md) — GitHub Action and other CI recipes
 - [`docs/lockfile.md`](docs/lockfile.md) — lockfile format, guarantees and limits
 - [`docs/contracts-v1.md`](docs/contracts-v1.md) — frozen types and rule DSL
 - [`docs/inventory-v1.md`](docs/inventory-v1.md) — discovery and path safety
@@ -136,7 +173,7 @@ pnpm test
 pnpm build
 ```
 
-167 passing tests, strict TypeScript (`noUncheckedIndexedAccess`,
+248 TypeScript tests (plus the Python engine suite), strict TypeScript (`noUncheckedIndexedAccess`,
 `exactOptionalPropertyTypes`), zero `any`.
 
 ## License

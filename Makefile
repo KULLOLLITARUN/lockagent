@@ -1,4 +1,4 @@
-.PHONY: install test test-snapshot typecheck build ci clean
+.PHONY: sandbox-image install test test-snapshot typecheck build ci clean
 
 install:
 	pnpm install --frozen-lockfile
@@ -14,6 +14,11 @@ typecheck:
 
 build:
 	pnpm build
+
+# Prints the digest to pass as --image-digest.
+sandbox-image:
+	docker build -f docker/sandbox.Dockerfile -t ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0 .
+	docker image inspect --format '{{.Id}}' ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0
 
 ci: typecheck test test-snapshot build
 

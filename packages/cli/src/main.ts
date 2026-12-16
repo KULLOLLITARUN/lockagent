@@ -19,12 +19,15 @@ import {
   resolveRoot,
   type RulePack,
 } from '@agentseal/core';
+import { renderAudit, runAudit } from './audit.js';
 import { parseArgs, resolveScanOptions, usage, type ParsedArgs } from './args.js';
 import { diffLockfilesAtPaths, renderLockDiff } from './diff.js';
 import { renderVerifyCiErrorJson, renderVerifyCiJson } from './ci.js';
 import { installPostCheckoutHook } from './hooks.js';
 import { createLock } from './lock.js';
 import { renderHuman, toJsonReport } from './render.js';
+import { renderSandbox, runSandbox } from './sandbox.js';
+import { toSarif } from './sarif.js';
 import { trustLock } from './trust.js';
 import { verifyLock } from './verify.js';
 import { TOOL_NAME, VERSION } from './version.js';
@@ -58,6 +61,20 @@ async function main(argv: readonly string[]): Promise<number> {
   }
 
   try {
+    if (parsed.command === 'audit') {
+      const result = await runAudit(parsed);
+      process.stdout.write(
+        parsed.json ? `${JSON.stringify(result, null, 2)}\n` : renderAudit(result),
+      );
+      return result.failed ? EXIT.findings : EXIT.ok;
+    }
+    if (parsed.command === 'sandbox') {
+      const result = await runSandbox(parsed);
+      process.stdout.write(
+        parsed.json ? `${JSON.stringify(result, null, 2)}\n` : renderSandbox(result),
+      );
+      return result.failed ? EXIT.findings : EXIT.ok;
+    }
     if (parsed.command === 'lock') {
       const lockfile = await createLock(parsed.root ?? process.cwd());
       process.stdout.write(`wrote ${lockfile.entries.length} entries to agent-lock.json\n`);
@@ -171,10 +188,15 @@ async function main(argv: readonly string[]): Promise<number> {
       durationMs: Date.now() - startedAt.getTime(),
     });
 
+    const machine = parsed.sarif
+      ? toSarif(report.findings)
+      : options.json
+        ? toJsonReport(report)
+        : null;
     process.stdout.write(
-      options.json
-        ? `${JSON.stringify(toJsonReport(report), null, 2)}\n`
-        : renderHuman(report, { quiet: options.quiet }),
+      machine === null
+        ? renderHuman(report, { quiet: options.quiet })
+        : `${JSON.stringify(machine, null, 2)}\n`,
     );
 
     return failsAt(evaluation.findings, options.failOn) ? EXIT.findings : EXIT.ok;
