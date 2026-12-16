@@ -9,7 +9,7 @@ import {
   type Artifact,
   type Finding,
   type Rule,
-} from '@agentseal/core';
+} from '@lockagent/core';
 
 export interface Backend {
   readonly kind: 'ollama' | 'openai-compatible';

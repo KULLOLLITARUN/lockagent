@@ -12,8 +12,8 @@ import { execFileSync } from 'node:child_process';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 
 const HOOK_NAME = 'post-checkout';
-const START_MARKER = '# >>> agentseal managed post-checkout >>>';
-const END_MARKER = '# <<< agentseal managed post-checkout <<<';
+const START_MARKER = '# >>> lockagent managed post-checkout >>>';
+const END_MARKER = '# <<< lockagent managed post-checkout <<<';
 
 export interface HookInstallResult {
   readonly path: string;
@@ -121,8 +121,8 @@ function createManagedBlock(nodeExecutable: string, cliEntry: string, eol: strin
     START_MARKER,
     'if [ "$3" = "1" ] && [ -f agent-lock.json ]; then',
     `  if ! ${command} >/dev/null 2>&1; then`,
-    "    printf '%s\\n' 'AgentSeal: verification failed; checkout completed without blocking.' >&2",
-    "    printf '%s\\n' 'Run agentseal verify --trust-policy <path> if packs need an explicit trust policy.' >&2",
+    "    printf '%s\\n' 'LockAgent: verification failed; checkout completed without blocking.' >&2",
+    "    printf '%s\\n' 'Run lockagent verify --trust-policy <path> if packs need an explicit trust policy.' >&2",
     '  fi',
     'fi',
     END_MARKER,
@@ -150,13 +150,13 @@ function replaceManagedBlock(content: string, block: string): string {
     content.indexOf(START_MARKER, start + START_MARKER.length) >= 0 ||
     content.indexOf(END_MARKER, end + END_MARKER.length) >= 0
   ) {
-    throw new Error('existing AgentSeal post-checkout hook block is malformed');
+    throw new Error('existing LockAgent post-checkout hook block is malformed');
   }
   return `${content.slice(0, start)}${block}${content.slice(end + END_MARKER.length)}`;
 }
 
 async function replaceHook(hookPath: string, content: string, mode: number): Promise<void> {
-  const stagingDirectory = await mkdtemp(join(dirname(hookPath), '.agentseal-hook-'));
+  const stagingDirectory = await mkdtemp(join(dirname(hookPath), '.lockagent-hook-'));
   try {
     const stagedHook = join(stagingDirectory, HOOK_NAME);
     await writeFile(stagedHook, content, { encoding: 'utf8', mode });

@@ -1,4 +1,6 @@
-# AgentSeal
+# LockAgent
+
+_Formerly AgentSeal. Renamed to avoid confusion with an unrelated project of the same name._
 
 **Status: early alpha (`0.1.0-alpha`).** Today this is a static scanner,
 lockfile generator and experimental behavioral sandbox: it discovers agent configuration surfaces, evaluates
@@ -6,7 +8,7 @@ bundled YAML rules, reports findings and Unicode facts, and supports strict
 configuration, report baselines, and lockfiles with local review annotations.
 There is no security guarantee. Do not rely on it to protect anything.
 
-AgentSeal aims to close a gap that static scanners leave open by inventorying
+LockAgent aims to close a gap that static scanners leave open by inventorying
 the surfaces an AI coding agent **executes** when it opens a repository
 (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.claude/settings.json`, hooks,
 `SKILL.md`, `.mcp.json`). The sandbox runs them in a container with no
@@ -50,7 +52,7 @@ node packages/cli/dist/main.js trust --all --yes
 Download the published image once, then run:
 
 ```bash
-docker pull ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0@sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd
+docker pull ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0@sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd
 ```
 
 ```bash
@@ -107,13 +109,13 @@ node packages/cli/dist/main.js audit /path/to/repo --semantic --model <ollama-mo
 crates.io and reports the ones that do not exist (a private package also shows
 up). `--semantic` sends those files, with common secret patterns and your home
 path masked, to the model you name: Ollama on localhost by default, or
-`--backend openai-compatible --base-url https://…` with `AGENTSEAL_API_KEY`.
+`--backend openai-compatible --base-url https://…` with `LOCKAGENT_API_KEY`.
 The redaction is best effort. The model's findings are capped at `medium`, and a
 hostile file can still talk it into reporting nothing.
 
 ## Configuration and baselines
 
-`agentseal.config.json` is loaded from the scan root when present. It must
+`lockagent.config.json` is loaded from the scan root when present. It must
 match the complete, strict v1 shape in
 [`docs/contracts-v1.md`](docs/contracts-v1.md); without
 the file, conservative defaults are used. CLI values override scalar config
@@ -123,11 +125,11 @@ To adopt the scanner without blocking on existing findings, save a JSON report
 and pass it as the baseline:
 
 ```bash
-node packages/cli/dist/main.js scan . --json > agentseal-baseline.json
-node packages/cli/dist/main.js scan . --baseline agentseal-baseline.json
+node packages/cli/dist/main.js scan . --json > lockagent-baseline.json
+node packages/cli/dist/main.js scan . --baseline lockagent-baseline.json
 ```
 
-The baseline must be a schema-v1 AgentSeal report. Findings with fingerprints
+The baseline must be a schema-v1 LockAgent report. Findings with fingerprints
 already in that report are suppressed; new findings remain visible. Expired
 ignore warnings are never baseline-suppressed. `--json` overrides the
 configured reporter and emits the complete report even with `--quiet`.
@@ -156,7 +158,7 @@ message, printing findings only.
 
 ```
 packages/core   inventory, text, digest, rules, config, findings and lockfiles
-packages/cli    the agentseal command
+packages/cli    the lockagent command
 docs/           plan, frozen contracts, inventory and RPC specs
 ```
 

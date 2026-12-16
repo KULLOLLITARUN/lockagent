@@ -1,18 +1,18 @@
 {
-  "name": "@agentseal/cli",
+  "name": "@lockagent/cli",
   "version": "0.1.0-alpha.0",
   "type": "module",
-  "description": "AgentSeal command line interface.",
+  "description": "LockAgent command line interface.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pabloios/agentseal.git",
+    "url": "git+https://github.com/pabloios/lockagent.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/pabloios/agentseal#readme",
-  "bugs": "https://github.com/pabloios/agentseal/issues",
+  "homepage": "https://github.com/pabloios/lockagent#readme",
+  "bugs": "https://github.com/pabloios/lockagent/issues",
   "bin": {
-    "agentseal": "./dist/main.js"
+    "lockagent": "./dist/main.js"
   },
   "main": "./dist/main.js",
   "files": [
@@ -22,8 +22,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@agentseal/core": "workspace:*",
-    "@agentseal/sandbox": "workspace:*"
+    "@lockagent/core": "workspace:*",
+    "@lockagent/sandbox": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

@@ -26,10 +26,10 @@ importers:
 
   packages/cli:
     dependencies:
-      '@agentseal/core':
+      '@lockagent/core':
         specifier: workspace:*
         version: link:../core
-      '@agentseal/sandbox':
+      '@lockagent/sandbox':
         specifier: workspace:*
         version: link:../sandbox
 

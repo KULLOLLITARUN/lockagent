@@ -1,7 +1,7 @@
-# AgentSeal — Especificación del contrato RPC (v1)
+# LockAgent — Especificación del contrato RPC (v1)
 
 **Estado:** propuesta para congelar en Hito 0 · **Ámbito:** `packages/engine-client` (TS) ↔ `engine/` (Python)
-**Documento padre:** `agentseal-plan.md` §3.3
+**Documento padre:** `lockagent-plan.md` §3.3
 
 ---
 
@@ -55,7 +55,7 @@ cliente TS  ──stdin (NDJSON)──►  motor Python
   "v": 1,
   "id": "r-000017",
   "method": "trace.normalize",
-  "params": { "rawPath": "/Users/x/.agentseal/runs/run-9f3/raw.trace" },
+  "params": { "rawPath": "/Users/x/.lockagent/runs/run-9f3/raw.trace" },
   "deadlineMs": 30000
 }
 ```
@@ -147,7 +147,7 @@ motor  → {"v":1,"id":"r-0","ok":true,"result":{...}}
 
 El servidor RPC expone `engine.info`, `engine.shutdown`, `snapshot.create` y
 `sandbox.run`. `sandbox.run` solo se anuncia disponible dentro de la imagen
-AgentSeal. Las demás capacidades de análisis siguen `false` hasta que se
+LockAgent. Las demás capacidades de análisis siguen `false` hasta que se
 registren sus métodos.
 
 ### 4.3 Apagado
@@ -223,7 +223,7 @@ Si el proceso muere con peticiones en vuelo:
 | `ENGINE_CRASH` | Proceso muerto (sintético, lo genera el cliente) | sí (una vez) | 3 |
 | `INTERNAL` | Bug del motor | no | 3 |
 
-**Distinción crítica:** un hook que sale con código `1` **no es un error del motor**. `sandbox.run` devuelve `ok:true` con `exitCode: 1`. Solo es `ok:false` cuando AgentSeal no pudo ejecutar la prueba.
+**Distinción crítica:** un hook que sale con código `1` **no es un error del motor**. `sandbox.run` devuelve `ok:true` con `exitCode: 1`. Solo es `ok:false` cuando LockAgent no pudo ejecutar la prueba.
 
 `PATH_ESCAPE` y `SYMLINK_REJECTED` mapean a exit `2` porque son input del usuario, no fallo de entorno.
 
@@ -335,7 +335,7 @@ implementan: se aplican las exclusiones sensibles predeterminadas de
 ```
 
 ```json
-{"v":1,"id":"r-1","ok":true,"result":{"tarPath":"/tmp/agentseal-rpc-…/snapshot-r-1.tar","sha256":"c41a…","fileCount":37,"bytes":184320},"elapsedMs":412}
+{"v":1,"id":"r-1","ok":true,"result":{"tarPath":"/tmp/lockagent-rpc-…/snapshot-r-1.tar","sha256":"c41a…","fileCount":37,"bytes":184320},"elapsedMs":412}
 ```
 
 - **Contrato objetivo, aún pendiente:** `include` vacío seleccionará todas las superficies conocidas; cada ruta se resolverá con `realpath` y deberá quedar bajo `root`.
@@ -350,7 +350,7 @@ solo si valida el marcador de la imagen. `sandbox.run` acepta un `command`
 (argv) y `timeoutMs` opcional (1–30 000 ms; por defecto 30 000), y devuelve
 `exitCode` y `timedOut`. stdout y stderr del workload se escriben en
 `/out/stdout.log` y `/out/stderr.log`, separados del stream NDJSON. El método
-solo ejecuta dentro de la imagen AgentSeal;
+solo ejecuta dentro de la imagen LockAgent;
 el cliente debe fijar `deadlineMs` con margen de limpieza por encima de
 `timeoutMs`.
 El proceso RPC no inicia el runtime de contenedor. El controlador, la
@@ -367,7 +367,7 @@ no soportado por este slice.
 
 ```json
 {"method":"sandbox.run","params":{
-  "snapshotPath":"/Users/x/.agentseal/runs/run-9f3/snapshot.tar",
+  "snapshotPath":"/Users/x/.lockagent/runs/run-9f3/snapshot.tar",
   "snapshotSha256":"c41a…",
   "entry":{
     "kind":"hook",
@@ -393,10 +393,10 @@ no soportado por este slice.
   "durationMs":412,
   "sandbox":{"runtime":"docker","imageDigest":"sha256:77ab…","network":"none","readOnly":true},
   "artifacts":{
-    "trace":"/Users/x/.agentseal/runs/run-9f3/raw.trace",
-    "stdout":"/Users/x/.agentseal/runs/run-9f3/out.log",
-    "stderr":"/Users/x/.agentseal/runs/run-9f3/err.log",
-    "fsDiff":"/Users/x/.agentseal/runs/run-9f3/fsdiff.json"
+    "trace":"/Users/x/.lockagent/runs/run-9f3/raw.trace",
+    "stdout":"/Users/x/.lockagent/runs/run-9f3/out.log",
+    "stderr":"/Users/x/.lockagent/runs/run-9f3/err.log",
+    "fsDiff":"/Users/x/.lockagent/runs/run-9f3/fsdiff.json"
   }
 }}
 ```
@@ -441,7 +441,7 @@ Sin `allowDomains` → `INVALID_PARAMS`; nunca se permite todo por defecto.
 
 ```json
 {"method":"trace.normalize","params":{
-  "rawPath":"/Users/x/.agentseal/runs/run-9f3/raw.trace",
+  "rawPath":"/Users/x/.lockagent/runs/run-9f3/raw.trace",
   "maxEvents":200000,
   "dedupe":true
 }}
@@ -449,7 +449,7 @@ Sin `allowDomains` → `INVALID_PARAMS`; nunca se permite todo por defecto.
 
 ```json
 {"ok":true,"result":{
-  "eventsPath":"/Users/x/.agentseal/runs/run-9f3/trace.ndjson",
+  "eventsPath":"/Users/x/.lockagent/runs/run-9f3/trace.ndjson",
   "count":48,
   "uniqueCount":31,
   "truncated":false,
@@ -498,7 +498,7 @@ y [tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 - `mode: "list"` hace el handshake (`initialize`, `notifications/initialized`) y
   `tools/list`, siguiendo cursores de paginación. `calls` queda vacío.
 - `mode: "safe-call"` invoca cada tool con argumentos dummy derivados del
-  `inputSchema` (por ejemplo, `agentseal-placeholder`, `0` y `false`); rechaza
+  `inputSchema` (por ejemplo, `lockagent-placeholder`, `0` y `false`); rechaza
   enums que solo contienen rutas/URLs y esquemas que no puede generar de forma
   segura. Es **opt-in**, porque ejecuta código del servidor dentro del
   contenedor. Los argumentos enviados se conservan en el transcript.
@@ -646,7 +646,7 @@ Los tests de contrato comparan golden files con las columnas volátiles enmascar
 ## 11. Compatibilidad y versionado
 
 - `protocolVersion` es un **entero que solo sube en cambios rompientes**. Campos nuevos opcionales no lo suben.
-- `engineVersion` es semver independiente del CLI (`agentseal@0.3.0` puede usar `engine 0.2.1`).
+- `engineVersion` es semver independiente del CLI (`lockagent@0.3.0` puede usar `engine 0.2.1`).
 - El CLI declara `engines: { protocol: "^1", engine: ">=0.2.0 <1.0.0" }` y lo verifica en el handshake.
 - **Regla de evolución:** un campo nuevo es opcional y tiene default documentado; nunca se cambia el tipo ni el significado de un campo existente; nunca se reutiliza un código de error.
 - Deprecación: un campo se marca `deprecated` durante un minor completo antes de desaparecer; el motor emite la advertencia `DEPRECATED_FIELD` en `warnings`.

@@ -109,7 +109,7 @@ export function evaluateInventory(
     notInBaseline,
     options.ignore ?? [],
     now,
-    options.configPath ?? 'agentseal.config.json',
+    options.configPath ?? 'lockagent.config.json',
   );
   filtered.sort(compareFindings);
 
@@ -208,7 +208,7 @@ export function buildReport(options: BuildReportOptions): Report {
   return {
     schemaVersion: '1',
     tool: {
-      name: 'agentseal',
+      name: 'lockagent',
       version: options.tool.version,
       engineVersion: options.engineVersion ?? null,
     },

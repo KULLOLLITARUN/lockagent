@@ -11,7 +11,7 @@ const cases = [
 ];
 
 for (const { count, budgetMs } of cases) {
-  const root = await mkdtemp(join(tmpdir(), 'agentseal-inventory-bench-'));
+  const root = await mkdtemp(join(tmpdir(), 'lockagent-inventory-bench-'));
   try {
     for (let start = 0; start < count; start += 100) {
       const end = Math.min(start + 100, count);

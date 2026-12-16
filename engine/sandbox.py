@@ -19,11 +19,11 @@ from engine.egress_proxy import (
 STRACE_EXECUTABLE = "/usr/bin/strace"
 # The tracer stays root; the workload runs as this user and cannot touch it or /out.
 WORKLOAD_USER = "agent"
-SANDBOX_MARKER = "/etc/agentseal-sandbox"
-SANDBOX_MARKER_CONTENT = b"agentseal-sandbox-v1\n"
+SANDBOX_MARKER = "/etc/lockagent-sandbox"
+SANDBOX_MARKER_CONTENT = b"lockagent-sandbox-v1\n"
 SANDBOX_WORKING_DIRECTORY = "/work"
-OUTPUT_DIRECTORY = "/agentseal/out"
-TRACE_OUTPUT = "/agentseal/out/raw"
+OUTPUT_DIRECTORY = "/lockagent/out"
+TRACE_OUTPUT = "/lockagent/out/raw"
 WORKLOAD_STDOUT = "stdout.log"
 WORKLOAD_STDERR = "stderr.log"
 MAX_TIMEOUT_SECONDS = 30
@@ -81,7 +81,7 @@ def assert_sandbox_container() -> None:
         )
     except OSError as error:
         raise SandboxEnvironmentError(
-            "refusing to execute workload outside the AgentSeal sandbox image"
+            "refusing to execute workload outside the LockAgent sandbox image"
         ) from error
 
     with os.fdopen(descriptor, "rb") as marker:
@@ -94,7 +94,7 @@ def assert_sandbox_container() -> None:
             != SANDBOX_MARKER_CONTENT
         ):
             raise SandboxEnvironmentError(
-                "AgentSeal sandbox image marker is invalid"
+                "LockAgent sandbox image marker is invalid"
             )
 
 
@@ -187,10 +187,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             command = command[1:]
         return run_traced_command(command, timeout_seconds).exit_code
     except ValueError:
-        print("agentseal sandbox: invalid timeout", file=sys.stderr)
+        print("lockagent sandbox: invalid timeout", file=sys.stderr)
         return 125
     except SandboxExecutionError as error:
-        print(f"agentseal sandbox: {error}", file=sys.stderr)
+        print(f"lockagent sandbox: {error}", file=sys.stderr)
         return 125
 
 

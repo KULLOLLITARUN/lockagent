@@ -6,7 +6,7 @@ import {
   loadConfig,
   resolveRoot,
   type Lockfile,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import { TOOL_NAME, VERSION } from './version.js';
 
 const LOCKFILE_NAME = 'agent-lock.json';
@@ -31,7 +31,7 @@ export async function createLock(rootPath: string, generatedAt = new Date()): Pr
 }
 
 export async function writeLockfileAtomically(root: string, lockfile: Lockfile): Promise<void> {
-  const stagingDirectory = await mkdtemp(join(root, '.agentseal-lock-'));
+  const stagingDirectory = await mkdtemp(join(root, '.lockagent-lock-'));
 
   try {
     const stagedLockfile = join(stagingDirectory, LOCKFILE_NAME);

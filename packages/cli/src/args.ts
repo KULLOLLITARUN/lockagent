@@ -5,7 +5,7 @@ import {
   type Config,
   type ProviderId,
   type Severity,
-} from '@agentseal/core';
+} from '@lockagent/core';
 
 export interface ScanArgs {
   readonly command: 'scan';
@@ -94,19 +94,19 @@ export type ParsedArgs =
   | { readonly command: 'help' }
   | { readonly command: 'version' };
 
-const USAGE = `agentseal — provenance and audit for AI agent configuration surfaces
+const USAGE = `lockagent — provenance and audit for AI agent configuration surfaces
 
 Usage:
-  agentseal scan [root] [options]
-  agentseal lock [root]
-  agentseal verify [root] [--trust-policy <path>]
-  agentseal verify [root] [--ci] [--trust-policy <path>]
-  agentseal diff <before-lockfile> <after-lockfile>
-  agentseal trust <path>
-  agentseal trust --all --yes
-  agentseal hooks install
-  agentseal audit [root] [--packages] [--semantic --model <name> [--backend ollama|openai-compatible] [--base-url <url>]]
-  agentseal sandbox [root] --image-digest <sha256:…> [--timeout <1-30>] [--keep] [--json] (--hook <event> | -- <command...>)
+  lockagent scan [root] [options]
+  lockagent lock [root]
+  lockagent verify [root] [--trust-policy <path>]
+  lockagent verify [root] [--ci] [--trust-policy <path>]
+  lockagent diff <before-lockfile> <after-lockfile>
+  lockagent trust <path>
+  lockagent trust --all --yes
+  lockagent hooks install
+  lockagent audit [root] [--packages] [--semantic --model <name> [--backend ollama|openai-compatible] [--base-url <url>]]
+  lockagent sandbox [root] --image-digest <sha256:…> [--timeout <1-30>] [--keep] [--json] (--hook <event> | -- <command...>)
 
 Commands:
   lock [root]            Generate or refresh agent-lock.json
@@ -123,13 +123,13 @@ Commands:
   audit [root]           Opt-in checks that use the network: --packages looks
                          up installed package names in npm, PyPI and crates.io;
                          --semantic sends redacted files to the model you name
-                         (API key from AGENTSEAL_API_KEY)
+                         (API key from LOCKAGENT_API_KEY)
 
 Options:
   --json                 Machine readable output (schemaVersion 1)
   --sarif                SARIF 2.1.0 output, for Code Scanning
   --quiet                Print findings only; JSON output is unchanged
-  --baseline <report>    Prior AgentSeal JSON report to suppress known findings
+  --baseline <report>    Prior LockAgent JSON report to suppress known findings
   --include <glob>       Additional glob to scan (repeatable)
   --exclude <glob>       Glob to skip (repeatable)
   --provider <id>        Restrict adapters (repeatable)

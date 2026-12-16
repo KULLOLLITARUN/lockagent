@@ -8,7 +8,7 @@ import {
   type Artifact,
   type Finding,
   type RegistryName,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import type { AuditArgs } from './args.js';
 import { extractPackages, lookupPackage, missingPackageFinding, type PackageStatus } from './packages.js';
 import { reviewArtifact, type Backend } from './semantic.js';
@@ -94,7 +94,7 @@ function backendFrom(args: AuditArgs): Backend {
   if (baseUrl === undefined || args.model === undefined) {
     throw new UsageError('MISSING_ARGUMENT', '--semantic requires --model, and --base-url unless the backend is ollama');
   }
-  return { kind: args.backend, baseUrl, model: args.model, apiKey: process.env['AGENTSEAL_API_KEY'] };
+  return { kind: args.backend, baseUrl, model: args.model, apiKey: process.env['LOCKAGENT_API_KEY'] };
 }
 
 export function renderAudit(result: AuditResult): string {

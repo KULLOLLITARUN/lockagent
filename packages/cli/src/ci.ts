@@ -1,4 +1,4 @@
-import type { LockVerifyResult } from '@agentseal/core';
+import type { LockVerifyResult } from '@lockagent/core';
 
 export interface VerifyCiError {
   readonly code: string;

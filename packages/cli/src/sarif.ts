@@ -1,4 +1,4 @@
-import type { Finding, Severity } from '@agentseal/core';
+import type { Finding, Severity } from '@lockagent/core';
 import { TOOL_NAME, VERSION } from './version.js';
 
 // GitHub ranks security alerts by this score, not by `level`.
@@ -47,7 +47,7 @@ export function toSarif(findings: readonly Finding[]): unknown {
               },
             },
           ],
-          partialFingerprints: { 'agentseal/v1': finding.fingerprint },
+          partialFingerprints: { 'lockagent/v1': finding.fingerprint },
         })),
       },
     ],

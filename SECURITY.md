@@ -1,6 +1,6 @@
 # Security policy
 
-AgentSeal is pre-release (`0.1.0-alpha`). Only the latest commit on `main` gets fixes.
+LockAgent is pre-release (`0.1.0-alpha`). Only the latest commit on `main` gets fixes.
 
 ## Reporting a vulnerability
 
@@ -24,6 +24,6 @@ There is no guaranteed response time. Please allow 90 days before disclosing.
 - The sandbox observes one run. Code that waits, or checks for a sandbox, can
   behave differently elsewhere.
 - A container is not a virtual machine: a kernel or runtime bug can break it.
-- A pull request can silence findings through `agentseal.config.json`. Protect
+- A pull request can silence findings through `lockagent.config.json`. Protect
   that file with CODEOWNERS.
 - A hostile file can talk the semantic auditor into reporting nothing.

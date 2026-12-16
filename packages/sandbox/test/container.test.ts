@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function createDirectories(): Promise<{ snapshot: string; output: string }> {
-  root = await mkdtemp(join(tmpdir(), 'agentseal-container-'));
+  root = await mkdtemp(join(tmpdir(), 'lockagent-container-'));
   const snapshot = join(root, 'snapshot');
   const output = join(root, 'output');
   await mkdir(snapshot);
@@ -47,7 +47,7 @@ describe('createSandboxRunCommand', () => {
     expect(args).toContain('--user=0:0');
     expect(args).toContain('--tmpfs=/tmp:rw,noexec,nosuid,size=64m');
     expect(args).toContain(`--mount=type=bind,source=${resolvedSnapshot},target=/work,readonly`);
-    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/agentseal/out`);
+    expect(args).toContain(`--mount=type=bind,source=${resolvedOutput},target=/lockagent/out`);
     expect(args).toContain('--pull=never');
     expect(args).not.toContain('--env');
     expect(args).not.toContain('--env-file');
@@ -152,7 +152,7 @@ describe('createSandboxRunCommand', () => {
 
       expect(args).toContain('--network=none');
       expect(args).toContain(
-        `--mount=type=bind,source=${await realpath(socketPath)},target=/run/agentseal-egress.sock`,
+        `--mount=type=bind,source=${await realpath(socketPath)},target=/run/lockagent-egress.sock`,
       );
     } finally {
       await new Promise<void>((resolve, reject) => {

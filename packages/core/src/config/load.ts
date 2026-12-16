@@ -5,7 +5,7 @@ import { UsageError } from '../errors.js';
 import { readCapped } from '../io/read.js';
 import { SEVERITY_ORDER, type Config } from '../types.js';
 
-const CONFIG_FILE = 'agentseal.config.json';
+const CONFIG_FILE = 'lockagent.config.json';
 const MAX_CONFIG_BYTES = 1024 * 1024;
 const MAX_ARRAY_ITEMS = 5000;
 const RULE_ID = /^AS-[A-Z]{2,4}-[0-9]{3}$/;

@@ -3,7 +3,7 @@ import type { ArtifactKind, ProviderId, Surface } from '../types.js';
 /**
  * Discovery is a manifest, not a glob.
  *
- * `precedence` is reported, never applied: AgentSeal does not synthesize an
+ * `precedence` is reported, never applied: LockAgent does not synthesize an
  * "effective" configuration, because a wrong merge assumption produces false
  * negatives — the only failure mode that makes a security scanner worthless.
  */
@@ -132,10 +132,10 @@ export const PROVIDERS: readonly ProviderManifest[] = [
     // Duplicating it per provider would inflate findings and wreck the
     // false-positive budget.
     id: 'shared',
-    markers: ['AGENTS.md', 'agentseal.config.json'],
+    markers: ['AGENTS.md', 'lockagent.config.json'],
     surfaces: [
       s('shared', 'AGENTS.md', 'context', 'context', 'base', 10),
-      s('shared', 'agentseal.config.json', 'unknown', 'context', 'project', 10, 'json'),
+      s('shared', 'lockagent.config.json', 'unknown', 'context', 'project', 10, 'json'),
     ],
   },
 ];

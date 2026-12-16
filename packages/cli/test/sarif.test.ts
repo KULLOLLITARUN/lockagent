@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Finding } from '@agentseal/core';
+import type { Finding } from '@lockagent/core';
 import { toSarif } from '../src/sarif.js';
 
 const finding: Finding = {
@@ -36,7 +36,7 @@ describe('toSarif', () => {
           },
         },
       ],
-      partialFingerprints: { 'agentseal/v1': 'f'.repeat(64) },
+      partialFingerprints: { 'lockagent/v1': 'f'.repeat(64) },
     });
   });
 });

@@ -1,6 +1,6 @@
 {
-  "name": "agentseal",
+  "name": "lockagent",
   "version": "0.1.0-alpha.0",
-  "description": "Scan third-party agent configuration with AgentSeal before trusting it.",
+  "description": "Scan third-party agent configuration with LockAgent before trusting it.",
   "license": "Apache-2.0"
 }

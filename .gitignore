@@ -3,7 +3,7 @@ dist/
 coverage/
 *.log
 .DS_Store
-.agentseal/runs/
+.lockagent/runs/
 tmp/
 __pycache__/
 *.py[cod]

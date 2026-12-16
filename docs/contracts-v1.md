@@ -1,7 +1,7 @@
-# AgentSeal — Contratos congelados v1
+# LockAgent — Contratos congelados v1
 
 **Estado:** propuesta para congelar en Hito 0 (T0.5) · **Ámbito:** `packages/core/src/types.ts`, `schemas/*.json`, evaluador de reglas
-**Documentos padre:** `agentseal-plan.md` §3.6 · `agentseal-rpc-contract.md`
+**Documentos padre:** `lockagent-plan.md` §3.6 · `lockagent-rpc-contract.md`
 
 > Regla de congelación: todo lo que aparezca aquí es **API pública**. Cambiarlo después de `v0.1.0` es breaking change, no refactor.
 
@@ -34,8 +34,8 @@ pública.
 
 ```ts
 /**
- * AgentSeal — modelo de dominio v1.
- * CONGELADO. Ver agentseal-contracts-v1.md §1.
+ * LockAgent — modelo de dominio v1.
+ * CONGELADO. Ver lockagent-contracts-v1.md §1.
  */
 
 // ───────────────────────────── Vocabularios ─────────────────────────────
@@ -371,7 +371,7 @@ export type RunMode = 'scan' | 'audit' | 'sandbox' | 'verify';
 
 export interface Report {
   readonly schemaVersion: '1';
-  readonly tool: { readonly name: 'agentseal'; readonly version: string;
+  readonly tool: { readonly name: 'lockagent'; readonly version: string;
     readonly engineVersion: string | null };
   readonly run: {
     readonly id: string;
@@ -544,7 +544,7 @@ duplicados.
 
 ### Configuración y baselines
 
-`agentseal.config.json` se carga desde la raíz de `scan` si existe. El objeto
+`lockagent.config.json` se carga desde la raíz de `scan` si existe. El objeto
 debe incluir todos los campos de `Config`; los campos desconocidos, los valores
 fuera de rango y las fechas `ignore.until` inválidas producen un error de uso
 (código 2). Si el archivo no existe se usan estos defaults: `failOn: "high"`,
@@ -558,7 +558,7 @@ Los valores escalares pasados por CLI prevalecen sobre config. Los globs
 `--json`, se admite exactamente un reporter configurado entre `console` y
 `json`; `--json` selecciona JSON y prevalece sobre `reporters`.
 
-`--baseline <path>` recibe un reporte JSON previo de AgentSeal (`schemaVersion:
+`--baseline <path>` recibe un reporte JSON previo de LockAgent (`schemaVersion:
 "1"`). Se suprimen los findings cuyo `fingerprint` SHA-256 ya aparece en
 `findings`; un baseline mal formado o ilegible falla con código 2. Los
 diagnósticos de ignores vencidos no se suprimen por baseline.
@@ -710,7 +710,7 @@ remediation: >
   Sustituye Bash(*) por una allowlist de comandos concretos y elimina
   bypassPermissions. Revisa el lockfile tras el cambio.
 references:
-  - https://agentseal.dev/rules/AS-CC-002
+  - https://lockagent.dev/rules/AS-CC-002
 tags: [permissions, sandbox-bypass]
 fixtures:
   positive: fixtures/AS-CC-002.positive.json
@@ -848,8 +848,8 @@ remediation: >
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agentseal.dev/schemas/policy.v1.schema.json",
-  "title": "AgentSeal Policy",
+  "$id": "https://lockagent.dev/schemas/policy.v1.schema.json",
+  "title": "LockAgent Policy",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "version", "title", "severity", "confidence", "surface",
@@ -1096,11 +1096,11 @@ La verificación de packs no cambia `lockfile.v1`. La integridad del contenido c
 #### Archivos y CLI
 
 - El sidecar tiene nombre fijo `agent-lock.signatures.json` en la raíz verificada. No se descubre en otras rutas.
-- La política se carga solo mediante `agentseal verify [root] --trust-policy <path>`; nunca se busca automáticamente ni se confía en una política guardada dentro del repositorio.
+- La política se carga solo mediante `lockagent verify [root] --trust-policy <path>`; nunca se busca automáticamente ni se confía en una política guardada dentro del repositorio.
 - Si el lockfile contiene packs, `--trust-policy` es obligatorio.
 - Si el lockfile no contiene packs, ambos archivos son opcionales. Si contiene packs, la política es obligatoria. Sidecar ausente, registro ausente o firma omitida se informa como `pack-untrusted` (código `1`), no como éxito ni como error de entrada.
 - La firma cubre los bytes exactos del blob. `LockPack.attestation` sigue siendo metadato opaco y no cuenta como prueba criptográfica.
-- La creación de firmas, la gestión/generación de claves y un comando `agentseal sign` no forman parte de T2.5.
+- La creación de firmas, la gestión/generación de claves y un comando `lockagent sign` no forman parte de T2.5.
 
 #### Esquema del sidecar v1
 
@@ -1191,14 +1191,14 @@ Fuentes técnicas para implementar el contrato: [Node.js `crypto.verify`](https:
 
 ### 7.2 Hook Git `post-checkout` (T2.6)
 
-- `agentseal hooks install` requiere ejecutarse dentro de un repositorio Git e instala el hook en la ruta efectiva de `git rev-parse --git-path hooks/post-checkout`, respetando `core.hooksPath`.
+- `lockagent hooks install` requiere ejecutarse dentro de un repositorio Git e instala el hook en la ruta efectiva de `git rev-parse --git-path hooks/post-checkout`, respetando `core.hooksPath`.
 - El instalador crea un hook nuevo o inserta un bloque administrado después del shebang de un hook de shell existente. Conserva el resto del script, actualiza el bloque sin duplicarlo y rechaza symlinks, archivos no regulares, scripts no UTF-8 o shebangs que no sean `sh`/`bash`.
-- El bloque solo ejecuta `agentseal verify .` al cambiar de rama (`post-checkout` recibe `1` como tercer argumento) y cuando `agent-lock.json` existe en la raíz del worktree. Los checkouts de archivos y repositorios sin lockfile no producen salida ni ejecutan la verificación.
+- El bloque solo ejecuta `lockagent verify .` al cambiar de rama (`post-checkout` recibe `1` como tercer argumento) y cuando `agent-lock.json` existe en la raíz del worktree. Los checkouts de archivos y repositorios sin lockfile no producen salida ni ejecutan la verificación.
 - La salida normal de `verify` se oculta. Si la verificación falla, el hook muestra una advertencia y una indicación sobre `--trust-policy`; siempre devuelve éxito para no bloquear el checkout. La política de confianza no se descubre ni se guarda automáticamente.
 
 ### 7.3 Salida CI de `verify` (T2.7)
 
-- `agentseal verify [root] --ci [--trust-policy <path>]` acepta `--ci` antes o después de la raíz y conserva los códigos públicos `0`, `1`, `2` y `3`.
+- `lockagent verify [root] --ci [--trust-policy <path>]` acepta `--ci` antes o después de la raíz y conserva los códigos públicos `0`, `1`, `2` y `3`.
 - En resultados normales, limpia o con drift, el hook escribe un único objeto JSON en stdout: `schemaVersion`, `lockfile`, `ok`, `entriesChecked`, `packsChecked` y `changes`.
 - En errores de uso o entorno, escribe en stdout el mismo objeto raíz con `ok: false` y `error: { code, message, exitCode }`. No mezcla texto humano con este objeto.
 - Sin `--ci`, `verify` conserva su salida humana actual. `--ci` no cambia la semántica de resolución de la raíz, la política de confianza ni el lockfile.

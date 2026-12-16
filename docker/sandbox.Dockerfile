@@ -1,12 +1,12 @@
 FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 RUN apt-get update && apt-get install -y --no-install-recommends strace && rm -rf /var/lib/apt/lists/*
-COPY --chmod=0444 engine/sandbox.py engine/mcp_probe.py engine/egress_proxy.py engine/egress_policy.py engine/egress_tls.py /opt/agentseal/engine/
-RUN chmod 0555 /opt/agentseal /opt/agentseal/engine \
+COPY --chmod=0444 engine/sandbox.py engine/mcp_probe.py engine/egress_proxy.py engine/egress_policy.py engine/egress_tls.py /opt/lockagent/engine/
+RUN chmod 0555 /opt/lockagent /opt/lockagent/engine \
   && useradd --uid 1000 --no-create-home --home-dir /home/agent agent \
-  && mkdir -p /agentseal/out && chmod 0700 /agentseal \
-  && printf 'agentseal-sandbox-v1\n' > /etc/agentseal-sandbox \
-  && chmod 0444 /etc/agentseal-sandbox
-ENV PYTHONPATH=/opt/agentseal
+  && mkdir -p /lockagent/out && chmod 0700 /lockagent \
+  && printf 'lockagent-sandbox-v1\n' > /etc/lockagent-sandbox \
+  && chmod 0444 /etc/lockagent-sandbox
+ENV PYTHONPATH=/opt/lockagent
 # PID 1 is root so that it can trace a workload it has dropped to the agent user.
 USER 0:0
 # -P: never import from the working directory, which holds the untrusted repository.

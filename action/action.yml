@@ -1,4 +1,4 @@
-name: AgentSeal
+name: LockAgent
 description: Scan the AI agent configuration of a repository and report to Code Scanning.
 
 inputs:
@@ -19,7 +19,7 @@ runs:
       with:
         node-version: 24
 
-    - name: Build AgentSeal
+    - name: Build LockAgent
       shell: bash
       working-directory: ${{ github.action_path }}/..
       run: |
@@ -36,7 +36,7 @@ runs:
         CLI: ${{ github.action_path }}/../packages/cli/dist/main.js
       run: |
         status=0
-        node "$CLI" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --sarif > "$RUNNER_TEMP/agentseal.sarif" || status=$?
+        node "$CLI" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --sarif > "$RUNNER_TEMP/lockagent.sarif" || status=$?
         echo "status=$status" >> "$GITHUB_OUTPUT"
         # 0 and 1 produce a report; anything else is a failure to scan.
         if [ "$status" -gt 1 ]; then exit "$status"; fi
@@ -47,8 +47,8 @@ runs:
       continue-on-error: true
       uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
       with:
-        sarif_file: ${{ runner.temp }}/agentseal.sarif
-        category: agentseal
+        sarif_file: ${{ runner.temp }}/lockagent.sarif
+        category: lockagent
 
     - name: Fail on findings
       shell: bash

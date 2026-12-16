@@ -28,14 +28,14 @@ describe('buildLockfile', () => {
     const lockfile = buildLockfile(
       { ...inventory, artifacts: [...inventory.artifacts].reverse() },
       {
-        tool: 'agentseal/0.1.0-test',
+        tool: 'lockagent/0.1.0-test',
         generatedAt: '2026-11-28T12:00:00.000Z',
       },
     );
 
     expect(lockfile).toMatchObject({
       lockfileVersion: 1,
-      tool: 'agentseal/0.1.0-test',
+      tool: 'lockagent/0.1.0-test',
       generatedAt: '2026-11-28T12:00:00.000Z',
       packs: [],
     });
@@ -75,11 +75,11 @@ describe('buildLockfile', () => {
     const inventory = await discover({ root: project.root });
 
     const first = buildLockfile(inventory, {
-      tool: 'agentseal/0.1.0-test',
+      tool: 'lockagent/0.1.0-test',
       generatedAt: '2026-11-28T12:00:00.000Z',
     });
     const second = buildLockfile(inventory, {
-      tool: 'agentseal/0.1.0-test',
+      tool: 'lockagent/0.1.0-test',
       generatedAt: '2026-11-28T12:01:00.000Z',
     });
     const { generatedAt: _firstGeneratedAt, ...firstContent } = first;
@@ -104,7 +104,7 @@ describe('diffLockfiles', () => {
 
   const lockfile = (overrides: Partial<Lockfile> = {}): Lockfile => ({
     lockfileVersion: 1,
-    tool: 'agentseal/0.1.0-test',
+    tool: 'lockagent/0.1.0-test',
     generatedAt: '2026-11-28T12:00:00.000Z',
     entries: [entry('CLAUDE.md', 'a'.repeat(64))],
     packs: [],
@@ -210,7 +210,7 @@ describe('diffLockfiles', () => {
     const result = diffLockfiles(
       lockfile({ packs: [previousPack, removedPack] }),
       lockfile({
-        tool: 'agentseal/0.2.0',
+        tool: 'lockagent/0.2.0',
         packs: [
           { name: 'rules', sha256: 'b'.repeat(64), attestation: 'new' },
           { name: 'additional', sha256: 'c'.repeat(64) },
@@ -221,8 +221,8 @@ describe('diffLockfiles', () => {
     expect(result.changes).toEqual([
       {
         type: 'tool-modified',
-        before: 'agentseal/0.1.0-test',
-        after: 'agentseal/0.2.0',
+        before: 'lockagent/0.1.0-test',
+        after: 'lockagent/0.2.0',
       },
       expect.objectContaining({ type: 'pack-added', name: 'additional' }),
       expect.objectContaining({ type: 'pack-removed', name: 'obsolete' }),
@@ -246,7 +246,7 @@ describe('loadLockfile', () => {
       'agent-lock.json',
       JSON.stringify({
         lockfileVersion: 1,
-        tool: 'agentseal/0.1.0-test',
+        tool: 'lockagent/0.1.0-test',
         generatedAt: '2026-11-28T12:00:00.000Z',
         entries: [],
         packs: [

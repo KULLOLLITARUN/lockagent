@@ -19,7 +19,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0
+      IMAGE: ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

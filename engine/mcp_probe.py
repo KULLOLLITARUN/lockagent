@@ -26,7 +26,7 @@ from engine.sandbox import (
 
 
 PROTOCOL_VERSION = "2025-06-18"
-CLIENT_INFO = {"name": "AgentSeal", "version": "0.2.0"}
+CLIENT_INFO = {"name": "LockAgent", "version": "0.2.0"}
 SANDBOX_PATH = "/usr/local/bin:/usr/bin:/bin"
 MAX_TIMEOUT_SECONDS = 60
 MAX_MESSAGE_BYTES = 1024 * 1024
@@ -80,7 +80,7 @@ def probe_mcp(
             except SandboxExecutionError as error:
                 raise McpProbeError(
                     "SANDBOX_REQUIRED",
-                    "MCP servers must run inside the AgentSeal sandbox",
+                    "MCP servers must run inside the LockAgent sandbox",
                 ) from error
         try:
             proxy_bridge = start_local_proxy_bridge_if_available()
@@ -194,11 +194,11 @@ def _validate_transcript_path(
     if not path.is_absolute():
         raise McpProbeError("INVALID_PARAMS", "transcript path must be absolute")
     normalized_path = Path(os.path.normpath(path))
-    if normalized_path == Path("/agentseal/out/raw"):
+    if normalized_path == Path("/lockagent/out/raw"):
         raise McpProbeError("INVALID_PARAMS", "transcript cannot replace the syscall trace")
     if not allow_host_process and not (
-        normalized_path == Path("/agentseal/out")
-        or str(normalized_path).startswith("/agentseal/out/")
+        normalized_path == Path("/lockagent/out")
+        or str(normalized_path).startswith("/lockagent/out/")
     ):
         raise McpProbeError(
             "PATH_ESCAPE", "transcript must remain inside the sandbox output directory"
@@ -673,7 +673,7 @@ def _dummy_value(schema: object, *, depth: int) -> object:
             raise McpProbeError(
                 "UNSUPPORTED_SCHEMA", "safe-call cannot satisfy string length constraints"
             )
-        placeholder = "agentseal-placeholder"
+        placeholder = "lockagent-placeholder"
         if maximum is not None:
             placeholder = placeholder[:maximum]
         if len(placeholder) < minimum:
@@ -923,7 +923,7 @@ def _stop_process(process: subprocess.Popen[bytes]) -> None:
 def _write_transcript(path: Path, lines: list[bytes]) -> None:
     try:
         descriptor, temporary_name = tempfile.mkstemp(
-            prefix=".agentseal-mcp-", dir=path.parent
+            prefix=".lockagent-mcp-", dir=path.parent
         )
     except OSError as error:
         raise McpProbeError("OUTPUT_UNAVAILABLE", "could not create MCP transcript") from error

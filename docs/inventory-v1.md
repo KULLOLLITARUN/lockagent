@@ -1,7 +1,7 @@
-# AgentSeal — Inventario y seguridad de rutas v1
+# LockAgent — Inventario y seguridad de rutas v1
 
 **Estado:** propuesta para congelar en Hito 1 (T1.1–T1.4) · **Ámbito:** `packages/core/src/inventory`, `unicode`, `digest`
-**Documentos padre:** `agentseal-plan.md` §4 · `agentseal-contracts-v1.md` §2
+**Documentos padre:** `lockagent-plan.md` §4 · `lockagent-contracts-v1.md` §2
 
 > Este es el componente que todo lo demás asume. Un error aquí no produce un falso positivo: produce un **falso negativo silencioso**, que es la única clase de bug que mata un producto de seguridad.
 
@@ -307,7 +307,7 @@ Los fixtures de rutas se generan en tiempo de test en directorios temporales; no
 - [x] El inventario limita cada artefacto a 1 000 runs Unicode (regresión con 1 001 invisibles en `inventory.test.ts`).
 - [x] Heap retenido tras GC para 1 000 invisibles < 50 000 000 bytes: máximo local 2 743 784 bytes en 5 muestras; `pnpm benchmark:unicode-memory` añade un gate CI Ubuntu/Node 24. Mide el delta de `heapUsed` con el resultado vivo, no el pico transitorio.
 - [x] Pico RSS durante el escaneo de un artefacto de 1 048 575 bytes con 349 525 invisibles: aumento máximo local 15 433 728 bytes en 5 ejecuciones; `pnpm benchmark:unicode-memory-peak` impone un límite de 50 000 000 bytes en CI Ubuntu/Node 24. Es RSS del proceso completo, muestreado cada 1 ms desde el hilo supervisor; incluye memoria nativa y del runtime, y puede omitir picos más breves que el intervalo.
-- [x] `scan` del propio AgentSeal reportó 0 findings `high`+ (`node packages/cli/dist/main.js scan . --json`).
+- [x] `scan` del propio LockAgent reportó 0 findings `high`+ (`node packages/cli/dist/main.js scan . --json`).
 
 ---
 

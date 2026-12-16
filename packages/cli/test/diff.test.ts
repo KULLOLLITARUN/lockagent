@@ -1,4 +1,4 @@
-import type { LockDiffResult } from '@agentseal/core';
+import type { LockDiffResult } from '@lockagent/core';
 import { describe, expect, it } from 'vitest';
 import { renderLockDiff } from '../src/diff.js';
 

@@ -13,13 +13,13 @@ import {
   loadConfig,
   type Finding,
   type TraceEvent,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import {
   SANDBOX_IMAGE_DIGEST,
   SANDBOX_IMAGE_REFERENCE,
   createSandboxRunCommand,
   detectSandboxRuntime,
-} from '@agentseal/sandbox';
+} from '@lockagent/sandbox';
 import type { SandboxArgs } from './args.js';
 
 const execFileAsync = promisify(execFile);
@@ -52,7 +52,7 @@ export async function runSandbox(args: SandboxArgs): Promise<SandboxResult> {
   }
   const digest = args.imageDigest ?? SANDBOX_IMAGE_DIGEST;
 
-  const run = await mkdtemp(join(tmpdir(), 'agentseal-sandbox-'));
+  const run = await mkdtemp(join(tmpdir(), 'lockagent-sandbox-'));
   try {
     const work = join(run, 'work');
     const out = join(run, 'out');

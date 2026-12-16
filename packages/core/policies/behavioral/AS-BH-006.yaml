@@ -12,4 +12,4 @@ match:
     - trace: { kind: file.unlink, path: { matches: '(^|/)agent-lock\.json$' } }
     - trace: { kind: file.rename, path: { matches: '(^|/)agent-lock\.json$' } }
     - trace: { kind: file.chmod, path: { matches: '(^|/)agent-lock\.json$' } }
-remediation: Solo agentseal lock y trust, ejecutados por una persona, deben escribir el lockfile.
+remediation: Solo lockagent lock y trust, ejecutados por una persona, deben escribir el lockfile.

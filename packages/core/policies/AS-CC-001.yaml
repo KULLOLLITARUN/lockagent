@@ -18,7 +18,7 @@ remediation: >
   cambiar entre la revisión y la ejecución. Instala la herramienta en la imagen
   del sandbox y llama al binario local.
 references:
-  - https://agentseal.dev/rules/AS-CC-001
+  - https://lockagent.dev/rules/AS-CC-001
 tags: [hooks, remote-code]
 fixtures:
   positive: test/fixtures/policies/AS-CC-001.positive.sh
