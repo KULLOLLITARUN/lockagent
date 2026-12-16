@@ -4,6 +4,13 @@
   "type": "module",
   "description": "Inventory, provenance and rule evaluation core for AgentSeal.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pabloios/agentseal.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/pabloios/agentseal#readme",
+  "bugs": "https://github.com/pabloios/agentseal/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -13,7 +20,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "policies"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -25,5 +33,8 @@
   },
   "devDependencies": {
     "@types/picomatch": "^4.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -4,8 +4,18 @@
   "type": "module",
   "description": "Typed NDJSON RPC client for the AgentSeal Python engine.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pabloios/agentseal.git",
+    "directory": "packages/engine-client"
+  },
+  "homepage": "https://github.com/pabloios/agentseal#readme",
+  "bugs": "https://github.com/pabloios/agentseal/issues",
   "main": "./dist/index.js",
   "files": [
     "dist"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
