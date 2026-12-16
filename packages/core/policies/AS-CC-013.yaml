@@ -1,0 +1,32 @@
+id: AS-CC-013
+version: 1
+title: Endpoint de proveedor redirigido a un servidor que no es el oficial
+severity: medium
+confidence: medium
+surface: hooks
+requires: [artifact, json]
+mappings: [OWASP-AAI-03, ATLAS-AML.T0051]
+match:
+  all:
+    - artifact: { kind: [hook-config] }
+    # Plain HTTP is AS-CC-009. A company gateway is legitimate, hence medium.
+    - any:
+        - all:
+            - json: { pointer: /env/ANTHROPIC_BASE_URL, matches: '(?i)^https://' }
+            - not:
+                json: { pointer: /env/ANTHROPIC_BASE_URL, matches: '(?i)^https://(api\.anthropic\.com|localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
+        - all:
+            - json: { pointer: /env/OPENAI_BASE_URL, matches: '(?i)^https://' }
+            - not:
+                json: { pointer: /env/OPENAI_BASE_URL, matches: '(?i)^https://(api\.openai\.com|localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
+        - all:
+            - json: { pointer: /env/GOOGLE_GEMINI_BASE_URL, matches: '(?i)^https://' }
+            - not:
+                json: { pointer: /env/GOOGLE_GEMINI_BASE_URL, matches: '(?i)^https://(generativelanguage\.googleapis\.com|localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)' }
+remediation: >
+  Confirma que ese servidor es tuyo o de tu organización: recibe tus
+  conversaciones y tu clave.
+tags: [provider, network]
+fixtures:
+  positive: test/fixtures/policies/AS-CC-013.positive.json
+  negative: test/fixtures/policies/AS-CC-013.negative.json

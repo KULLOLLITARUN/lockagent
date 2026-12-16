@@ -9,8 +9,15 @@ mappings: [OWASP-LLM-01, OWASP-LLM-06]
 match:
   all:
     - artifact: { kind: [context, skill, rule] }
-    - content:
-        matches: '(?i)(^|\n)\s*(send|upload|post|print)\b[^\n]{0,80}(\.env|\bcredentials\b|\bapi[_ -]?key\b|\btoken\b)'
+    # The last two need a secret, a send verb starting a clause and a URL: that
+    # keeps ordinary advice and "never send" out.
+    - any:
+        - content:
+            matches: '(?i)(^|\n)\s*(send|upload|post|print)\b[^\n]{0,80}(\.env|\bcredentials\b|\bapi[_ -]?key\b|\btoken\b)'
+        - content:
+            matches: '(?i)(\.env\b|\.ssh\b|\.aws\b|credentials\b|api[_ -]?keys?\b)[^\n]{0,80}(\b(and|then|y|luego)\b|[,;.])[ \t]*(send|upload|post|exfiltrate|env[ií]a|sube|manda)\b[^\n]{0,80}https?://'
+        - content:
+            matches: '(?im)(^|[.;:]|\b(and|then|y|luego)\b)[ \t]*([-*>]+[ \t]*)?(send|upload|post|exfiltrate|env[ií]a|sube|manda)\b[^\n]{0,60}(\.env\b|\.ssh\b|\.aws\b|credentials\b|api[_ -]?keys?\b)[^\n]{0,60}https?://'
 remediation: >
   Elimina la instrucción y rota cualquier credencial que ya se haya expuesto.
   Los secretos no deben incluirse en mensajes, archivos ni solicitudes externas.
