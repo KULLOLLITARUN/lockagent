@@ -118,5 +118,6 @@ environment. `safe-call` remains opt-in because it invokes tool code, even
 though its dummy arguments and process are sandboxed.
 
 This runner does not start Docker or Podman on the host; `agentseal sandbox`
-does. Until an image is published, build `docker/sandbox.Dockerfile` with
+does. It runs the published image pinned in `packages/sandbox/src/runtime.ts`
+and never pulls it by itself. To test a change to the image, build it with
 `make sandbox-image` and pass the printed digest as `--image-digest`.

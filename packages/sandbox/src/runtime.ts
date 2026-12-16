@@ -31,8 +31,10 @@ export class SandboxRuntimeError extends Error {
 }
 
 export const SANDBOX_IMAGE_REFERENCE = 'ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0';
+// Published by .github/workflows/sandbox-image.yml. A change to engine/ or the
+// Dockerfile publishes a new digest: update this line to use it.
 export const SANDBOX_IMAGE_DIGEST =
-  'sha256:0000000000000000000000000000000000000000000000000000000000000000';
+  'sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd';
 
 const MINIMUM_VERSIONS: Readonly<Record<'docker' | 'podman', readonly number[]>> = {
   docker: [20, 10, 0],

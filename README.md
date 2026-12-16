@@ -47,12 +47,18 @@ node packages/cli/dist/main.js trust --all --yes
 
 ### Behavioral sandbox (experimental)
 
-No image is published yet, so build it locally and pass the digest it prints:
+Download the published image once, then run:
 
 ```bash
-make sandbox-image
-node packages/cli/dist/main.js sandbox /path/to/repo --image-digest sha256:<digest> -- sh .claude/hooks/example.sh
+docker pull ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0@sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd
 ```
+
+```bash
+node packages/cli/dist/main.js sandbox /path/to/repo -- sh .claude/hooks/example.sh
+```
+
+To use your own build, run `make sandbox-image` and pass the digest it prints as
+`--image-digest`.
 
 It snapshots the repository, runs the command in a network-less container under
 `strace`, lists what it executed, wrote and tried to reach, and reports findings
