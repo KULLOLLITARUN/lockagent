@@ -2,9 +2,10 @@ import json
 import logging
 import os
 import select
+import socket as socket_module
 import stat
 from collections.abc import Sequence
-from socket import AF_INET, AF_UNIX, SOCK_STREAM, SHUT_RDWR, SHUT_WR, create_connection, socket
+from socket import AF_INET, SOCK_STREAM, SHUT_RDWR, SHUT_WR, create_connection, socket
 from socket import timeout as SocketTimeout
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread, current_thread
@@ -23,6 +24,10 @@ from engine.egress_tls import (
     MAX_TLS_RECORD_BYTES,
     extract_tls_sni,
 )
+
+# Windows has no Unix sockets. The proxy is unusable there, but the engine must
+# still import; opening a socket with this value raises OSError.
+AF_UNIX = getattr(socket_module, "AF_UNIX", -1)
 
 
 CONNECT_TIMEOUT_SECONDS = 10

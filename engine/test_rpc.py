@@ -1,6 +1,7 @@
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -319,6 +320,11 @@ def _request(
         ).encode("utf-8")
         + b"\n"
     )
+
+class ImportTests(unittest.TestCase):
+    def test_engine_imports_where_there_are_no_unix_sockets(self) -> None:
+        script = "import socket; del socket.AF_UNIX; import engine.rpc"
+        subprocess.run([sys.executable, "-c", script], check=True)
 
 
 if __name__ == "__main__":

@@ -131,7 +131,8 @@ describe('createSandboxRunCommand', () => {
     ).rejects.toThrow('without commas');
   });
 
-  it('mounts the optional Unix proxy socket while retaining network isolation', async () => {
+  // Windows cannot listen on a Unix socket path.
+  it.skipIf(process.platform === 'win32')('mounts the optional Unix proxy socket while retaining network isolation', async () => {
     const { snapshot, output } = await createDirectories();
     const socketPath = join(root ?? '', 'egress.sock');
     const server = createServer();
