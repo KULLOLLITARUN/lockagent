@@ -4,6 +4,13 @@
   "type": "module",
   "description": "AgentSeal command line interface.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pabloios/agentseal.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/pabloios/agentseal#readme",
+  "bugs": "https://github.com/pabloios/agentseal/issues",
   "bin": {
     "agentseal": "./dist/main.js"
   },
@@ -17,5 +24,8 @@
   "dependencies": {
     "@agentseal/core": "workspace:*",
     "@agentseal/sandbox": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

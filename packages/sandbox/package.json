@@ -4,7 +4,17 @@
   "type": "module",
   "description": "Container runtime detection for AgentSeal behavioral sandbox.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pabloios/agentseal.git",
+    "directory": "packages/sandbox"
+  },
+  "homepage": "https://github.com/pabloios/agentseal#readme",
+  "bugs": "https://github.com/pabloios/agentseal/issues",
   "main": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -14,5 +24,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
