@@ -134,7 +134,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # v4 caches nothing unless `cache` is set, and nothing is installed here.
+      # Nothing is checked out or installed here, so there is nothing to cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
