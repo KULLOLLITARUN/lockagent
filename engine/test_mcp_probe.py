@@ -89,6 +89,7 @@ for line in sys.stdin:
 """
 
 
+@unittest.skipIf(sys.platform == "win32", "runs only inside the Linux container")
 class McpProbeTests(unittest.TestCase):
     def test_uses_only_the_local_proxy_environment_when_egress_is_available(self):
         with tempfile.TemporaryDirectory() as temporary:

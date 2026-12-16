@@ -323,7 +323,7 @@ def _request(
 
 class ImportTests(unittest.TestCase):
     def test_engine_imports_where_there_are_no_unix_sockets(self) -> None:
-        script = "import socket; del socket.AF_UNIX; import engine.rpc"
+        script = "import socket; vars(socket).pop('AF_UNIX', None); import engine.rpc"
         subprocess.run([sys.executable, "-c", script], check=True)
 
 

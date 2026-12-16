@@ -1,3 +1,4 @@
+import sys
 import json
 import os
 import socket
@@ -208,6 +209,7 @@ class EgressPolicyTests(unittest.TestCase):
         self.assertFalse(worker.is_alive())
         self.assertTrue(any(event["event"] == "egress.denied" for event in events))
 
+    @unittest.skipIf(sys.platform == "win32", "needs Unix sockets")
     def test_unix_socket_server_records_bounded_metadata_and_removes_its_socket(self):
         with tempfile.TemporaryDirectory() as directory:
             os.chmod(directory, 0o700)
@@ -260,6 +262,7 @@ class EgressPolicyTests(unittest.TestCase):
             self.assertEqual(events[0]["addresses"], ["93.184.216.34"])
             self.assertEqual(events[1]["sni"], "example.com")
 
+    @unittest.skipIf(sys.platform == "win32", "needs Unix sockets")
     def test_loopback_bridge_relays_to_only_the_configured_unix_socket(self):
         with tempfile.TemporaryDirectory() as directory:
             socket_path = os.path.join(directory, "fixture.sock")

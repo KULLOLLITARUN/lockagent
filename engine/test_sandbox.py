@@ -1,3 +1,4 @@
+import sys
 import signal
 import stat
 import subprocess
@@ -30,6 +31,7 @@ class FakeProcess:
         return result
 
 
+@unittest.skipIf(sys.platform == "win32", "runs only inside the Linux container")
 class SandboxRunnerTests(unittest.TestCase):
     def setUp(self):
         self.output_directory = tempfile.TemporaryDirectory()
