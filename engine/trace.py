@@ -47,7 +47,9 @@ _SIGNAL_RE = re.compile(r"^---\s+(?P<name>SIG[A-Z0-9]+)\b")
 _SECRET_ASSIGNMENT_RE = re.compile(
     r"(?i)([\"']?(?:[A-Z0-9_.-]*(?:API[_-]?KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|AUTH)"
     r"[A-Z0-9_.-]*|authorization)[\"']?\s*[=:]\s*)"
-    r'("(?:\\.|[^"])*"|\'(?:\\.|[^\'])*\'|[^\s,;&]+)'
+    # A backslash belongs only to the escape branch: letting both branches take it
+    # backtracks exponentially on text the workload controls.
+    r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[^\s,;&]+)'
 )
 _BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
 _JWT_RE = re.compile(
