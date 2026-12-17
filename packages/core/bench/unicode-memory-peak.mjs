@@ -15,7 +15,7 @@ if (isMainThread) {
     throw new Error('run with --expose-gc to measure transient RSS');
   }
 
-  const root = await mkdtemp(join(tmpdir(), 'agentseal-unicode-peak-'));
+  const root = await mkdtemp(join(tmpdir(), 'lockagent-unicode-peak-'));
   try {
     const fileBytes = await writeInput(root);
     collectGarbage();

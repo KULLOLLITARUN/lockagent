@@ -65,7 +65,7 @@ describe('loadConfig', () => {
       },
       reporters: ['json'],
     };
-    await put(root, 'agentseal.config.json', JSON.stringify(config));
+    await put(root, 'lockagent.config.json', JSON.stringify(config));
 
     await expect(loadConfig(root)).resolves.toEqual(config);
   });
@@ -97,7 +97,7 @@ describe('loadConfig', () => {
       ['example.com', 'EXAMPLE.COM'],
     ]) {
       baseConfig.sandbox.egress.allowDomains = allowDomains;
-      await put(root, 'agentseal.config.json', JSON.stringify(baseConfig));
+      await put(root, 'lockagent.config.json', JSON.stringify(baseConfig));
       await expect(loadConfig(root)).rejects.toThrow(/allowDomains/);
     }
   });
@@ -106,7 +106,7 @@ describe('loadConfig', () => {
     const root = await setup();
     await put(
       root,
-      'agentseal.config.json',
+      'lockagent.config.json',
       JSON.stringify({
         schemaVersion: '1',
         unexpected: true,
@@ -117,7 +117,7 @@ describe('loadConfig', () => {
 
     await put(
       root,
-      'agentseal.config.json',
+      'lockagent.config.json',
       JSON.stringify({
         schemaVersion: '1',
         failOn: 'high',
@@ -144,7 +144,7 @@ describe('loadConfig', () => {
   it('does not follow a symlinked config file', async () => {
     const root = await setup();
     const target = await put(root, 'outside.json', '{}');
-    await symlink(target, join(root, 'agentseal.config.json'));
+    await symlink(target, join(root, 'lockagent.config.json'));
 
     await expect(loadConfig(root)).rejects.toThrow(/must not be a symlink/);
   });

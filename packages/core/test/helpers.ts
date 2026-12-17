@@ -8,7 +8,7 @@ export interface TempProject {
 }
 
 export async function tempProject(): Promise<TempProject> {
-  const root = await mkdtemp(join(tmpdir(), 'agentseal-'));
+  const root = await mkdtemp(join(tmpdir(), 'lockagent-'));
   return {
     root,
     cleanup: async () => {

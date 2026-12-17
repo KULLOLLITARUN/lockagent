@@ -18,7 +18,7 @@ import {
   type LockEntry,
   type LockPack,
   type LockVerifyResult,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import { verifySigstoreBlob, type SigstoreBlobInput } from './cosign.js';
 
 const LOCKFILE_NAME = 'agent-lock.json';

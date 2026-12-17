@@ -18,7 +18,7 @@ import {
   mergeRulePacks,
   resolveRoot,
   type RulePack,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import { renderAudit, runAudit } from './audit.js';
 import { parseArgs, resolveScanOptions, usage, type ParsedArgs } from './args.js';
 import { diffLockfilesAtPaths, renderLockDiff } from './diff.js';
@@ -147,7 +147,7 @@ async function main(argv: readonly string[]): Promise<number> {
     }
     if (parsed.command === 'hooks') {
       const cliEntry = process.argv[1];
-      if (cliEntry === undefined) throw new Error('unable to resolve the AgentSeal CLI entry point');
+      if (cliEntry === undefined) throw new Error('unable to resolve the LockAgent CLI entry point');
       const result = await installPostCheckoutHook(process.cwd(), process.execPath, cliEntry);
       process.stdout.write(
         `${result.changed ? 'installed' : 'already installed'} advisory post-checkout hook at ${result.path}\n`,
@@ -176,7 +176,7 @@ async function main(argv: readonly string[]): Promise<number> {
       rules: rulePack.rules,
       ignore: config.ignore,
       ...(baseline !== undefined ? { baseline } : {}),
-      configPath: 'agentseal.config.json',
+      configPath: 'lockagent.config.json',
     });
     const hints = await detectProviders(inventory.root);
     const report = buildReport({

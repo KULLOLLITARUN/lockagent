@@ -1,4 +1,4 @@
-# AgentSeal — Plan de ejecución
+# LockAgent — Plan de ejecución
 
 **Estado:** propuesta v1 · **Fecha:** 2026-11-26
 **Stack:** híbrido TypeScript (motor de decisión) + Python (motor de análisis)
@@ -9,7 +9,7 @@
 
 ## 1. Resumen ejecutivo
 
-AgentSeal fija criptográficamente las superficies que un agente de código ejecuta al abrir un repositorio (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.claude/settings.json`, hooks, `SKILL.md`, `.mcp.json`), las ejecuta en seco en un contenedor sin secretos y contrasta lo que la habilidad **declara** con lo que realmente **hace**.
+LockAgent fija criptográficamente las superficies que un agente de código ejecuta al abrir un repositorio (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.claude/settings.json`, hooks, `SKILL.md`, `.mcp.json`), las ejecuta en seco en un contenedor sin secretos y contrasta lo que la habilidad **declara** con lo que realmente **hace**.
 
 La cadena completa es el diferencial. Cada pieza existe aislada en el ecosistema de 2026 (escáneres estáticos, firewalls de egreso, auditores MCP); nadie cierra el loop `hash → bloqueo → ejecución en seco → contraste semántico → SARIF`.
 
@@ -34,7 +34,7 @@ Ninguna afirmación del brief entra al repositorio sin fuente citable. Un proyec
 | V5 | Cuenta GitHub ≥ 2 años, actividad 90 días, región soportada | Checklist firmado | Momento de la solicitud |
 | V6 | Competidores citados (uncloak, ipi-check, pipelock, mcp-posture) | Revisados de verdad, tabla de diferenciación honesta | Posicionamiento |
 
-**Salida:** `docs/THREAT-MODEL.md` con 6 clases de ataque, cada una con: vector, activo en riesgo, control de AgentSeal, test reproducible. Si un dato no se sostiene, se degrada a clase genérica. El producto no cambia; la credibilidad sí.
+**Salida:** `docs/THREAT-MODEL.md` con 6 clases de ataque, cada una con: vector, activo en riesgo, control de LockAgent, test reproducible. Si un dato no se sostiene, se degrada a clase genérica. El producto no cambia; la credibilidad sí.
 
 ---
 
@@ -69,7 +69,7 @@ Ninguna afirmación del brief entra al repositorio sin fuente citable. Un proyec
 ```
 ┌───────────────────────────── HOST ─────────────────────────────┐
 │                                                                │
-│  agentseal (TS)                                                │
+│  lockagent (TS)                                                │
 │   ├─ red: solo LLM allowlisted + registries (opt-in)            │
 │   ├─ secretos: ninguno en memoria salvo el token del LLM        │
 │   └─ spawn ──► engine (Python, sin red, sin secretos)           │
@@ -87,7 +87,7 @@ El motor Python corre con `PYTHONPATH` hermético, sin acceso a red por diseño 
 
 ### 3.3 Contrato RPC: NDJSON sobre stdio
 
-> Especificación completa y congelable: **`agentseal-rpc-contract.md`** (envoltorios, ciclo de vida, cancelación, taxonomía de errores, 10 métodos, schema `trace.v1` y criterios de conformidad).
+> Especificación completa y congelable: **`lockagent-rpc-contract.md`** (envoltorios, ciclo de vida, cancelación, taxonomía de errores, 10 métodos, schema `trace.v1` y criterios de conformidad).
 
 Un subproceso persistente. Sin puertos, sin HTTP, sin autenticación, funciona igual en local y en la GitHub Action.
 
@@ -129,9 +129,9 @@ El problema real del stack híbrido es no obligar a instalar Python a mano.
 
 | Canal | Cómo se resuelve |
 |---|---|
-| `npx agentseal` | El CLI detecta el motor. Si falta, imprime `agentseal setup` (no instala nada sin permiso). |
-| `agentseal setup` | Provisiona vía `uv` (preferido) o `pip` en `~/.agentseal/engine/<versión>/`, valida SHA-256 del wheel contra el pin del release y escriba un `engine.json` con el digest registrado. |
-| Docker / GitHub Action | Imagen multi-stage `ghcr.io/<org>/agentseal` con Node + Python + wheel vendorizado. **Cero provisionamiento en CI.** Único camino recomendado para la Action. |
+| `npx lockagent` | El CLI detecta el motor. Si falta, imprime `lockagent setup` (no instala nada sin permiso). |
+| `lockagent setup` | Provisiona vía `uv` (preferido) o `pip` en `~/.lockagent/engine/<versión>/`, valida SHA-256 del wheel contra el pin del release y escriba un `engine.json` con el digest registrado. |
+| Docker / GitHub Action | Imagen multi-stage `ghcr.io/<org>/lockagent` con Node + Python + wheel vendorizado. **Cero provisionamiento en CI.** Único camino recomendado para la Action. |
 | Homebrew / Scoop | Formula que declara dependencia de Node y Python. Fase 2, no antes de v1.0. |
 
 **Degradación declarada, nunca silenciosa:**
@@ -146,13 +146,13 @@ Esto es un requisito de producto, no un detalle: la vía de adopción principal 
 ### 3.5 Árbol del repositorio (monorepo)
 
 ```
-agentseal/
+lockagent/
 ├── package.json                    # pnpm workspace raíz
 ├── pnpm-workspace.yaml
 ├── Makefile                        # make dev | test | lint | build | e2e
 │
 ├── packages/
-│   ├── core/                       # @agentseal/core — sin I/O de consola
+│   ├── core/                       # @lockagent/core — sin I/O de consola
 │   │   └── src/
 │   │       ├── types.ts            # CONGELADO en Hito 0
 │   │       ├── inventory/          # discovery + path-safety
@@ -161,19 +161,19 @@ agentseal/
 │   │       ├── lockfile/           # lock, verify, diff
 │   │       ├── rules/              # carga YAML + evaluación
 │   │       ├── findings/           # modelo + severidad + mappings
-│   │       ├── config/             # agentseal.config.json (Zod)
+│   │       ├── config/             # lockagent.config.json (Zod)
 │   │       └── errors/             # taxonomía + exit codes
-│   ├── adapters/                   # @agentseal/adapters
+│   ├── adapters/                   # @lockagent/adapters
 │   │   └── src/{claude-code,cursor,codex,gemini,copilot,windsurf,...}
-│   ├── engine-client/              # @agentseal/engine — RPC NDJSON
-│   ├── sandbox/                    # @agentseal/sandbox — docker/podman
-│   ├── semantic/                   # @agentseal/semantic — LLM + registry
-│   ├── reporters/                  # @agentseal/reporters — console/json/sarif/md
-│   └── cli/                        # agentseal (bin)
+│   ├── engine-client/              # @lockagent/engine — RPC NDJSON
+│   ├── sandbox/                    # @lockagent/sandbox — docker/podman
+│   ├── semantic/                   # @lockagent/semantic — LLM + registry
+│   ├── reporters/                  # @lockagent/reporters — console/json/sarif/md
+│   └── cli/                        # lockagent (bin)
 │
 ├── engine/                         # Python 3.11+
-│   ├── pyproject.toml              # dist: agentseal-engine
-│   ├── src/agentseal_engine/
+│   ├── pyproject.toml              # dist: lockagent-engine
+│   ├── src/lockagent_engine/
 │   │   ├── rpc.py                  # servidor NDJSON
 │   │   ├── snapshot.py
 │   │   ├── sandbox.py
@@ -215,7 +215,7 @@ agentseal/
 ```jsonc
 {
   "lockfileVersion": 1,
-  "tool": "agentseal@0.2.0",
+  "tool": "lockagent@0.2.0",
   "generatedAt": "2026-12-01T10:00:00Z",
   "entries": [{
     "path": ".claude/settings.json",
@@ -298,10 +298,10 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 **Tareas**
 
 - [ ] T0.1 Fase −1 completa (V1-V6) y `docs/eligibility.md`.
-- [ ] T0.2 Reservar nombre/org en npm, PyPI, GHCR, GitHub. Verificar disponibilidad de `@agentseal/*`.
+- [ ] T0.2 Reservar nombre/org en npm, PyPI, GHCR, GitHub. Verificar disponibilidad de `@lockagent/*`.
 - [ ] T0.3 `git init`, Apache-2.0, DCO (`git commit -s`), `CODEOWNERS`, `CODE_OF_CONDUCT.md`, `SECURITY.md` con política de divulgación (correo + plazo 90 días).
 - [ ] T0.4 Monorepo pnpm + `tsconfig` base (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + `engine/pyproject.toml` (ruff, mypy strict, pytest).
-- [ ] T0.5 `packages/core/src/types.ts` + `schemas/*.schema.json` **congelados**. Borrador completo y gramática del DSL en **`agentseal-contracts-v1.md`**. Si un tipo cambia después de `v0.1.0`, es breaking change.
+- [ ] T0.5 `packages/core/src/types.ts` + `schemas/*.schema.json` **congelados**. Borrador completo y gramática del DSL en **`lockagent-contracts-v1.md`**. Si un tipo cambia después de `v0.1.0`, es breaking change.
 - [x] T0.6 RPC mínimo: `engine.info` funcionando end-to-end con un método real, test de contrato en ambos lados.
 - [ ] T0.7 `Makefile`: `make dev`, `test`, `lint`, `typecheck`, `build`, `e2e`, `engine-test`.
 - [ ] T0.8 CI: matrix ubuntu/macos/windows, Node 24, Python 3.11/3.13, cache pnpm+uv, presupuesto < 5 min.
@@ -312,7 +312,7 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 
 **Criterios de aceptación**
 - `make ci` verde en las 3 plataformas y las 2 versiones de Python.
-- `npx agentseal --version` y `python -m agentseal_engine --version` funcionan desde un clon limpio.
+- `npx lockagent --version` y `python -m lockagent_engine --version` funcionan desde un clon limpio.
 - Primer release `0.0.1` publicado en npm y PyPI con provenance verificable (`npm audit signatures`).
 - Ningún `as unknown as` en el código base (regla de lint).
 
@@ -324,12 +324,12 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 
 ### Hito 1 — Semanas 2-3: inventario y análisis estático (≈45 h) → `v0.1.0-alpha`
 
-**Objetivo:** `agentseal scan` recorre cualquier repo, detecta configuraciones peligrosas y artefactos Unicode hostiles, sin ejecutar nada.
+**Objetivo:** `lockagent scan` recorre cualquier repo, detecta configuraciones peligrosas y artefactos Unicode hostiles, sin ejecutar nada.
 
 **Tareas**
 
 - [x] T1.1 `inventory`: resolución de raíz con `realpath`, no seguir symlinks (incluidos los que escapan del root), límites (5 000 archivos, 1 MiB/archivo, profundidad 12). Los symlinks y archivos sobredimensionados se omiten y se reportan en JSON y consola, sin convertir un skip seguro en error de entorno. **Cobertura documentada en `docs/inventory-v1.md`; suite y fixture canónica pasaron 6/6 en `78f2018`. Las limitaciones de device nodes y nombres no UTF-8 están acotadas por plataforma.**
-- [x] T1.2 `inventory`: 11+ superficies — `CLAUDE.md`, `CLAUDE.local.md`, `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks/**`, `SKILL.md` (incluye `**/skills/*/SKILL.md`), `AGENTS.md`, `.cursorrules`, `.cursor/rules/**/*.mdc`, `.github/copilot-instructions.md`, `.gemini/settings.json`, `.mcp.json`, `agentseal.config.json`.
+- [x] T1.2 `inventory`: 11+ superficies — `CLAUDE.md`, `CLAUDE.local.md`, `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks/**`, `SKILL.md` (incluye `**/skills/*/SKILL.md`), `AGENTS.md`, `.cursorrules`, `.cursor/rules/**/*.mdc`, `.github/copilot-instructions.md`, `.gemini/settings.json`, `.mcp.json`, `lockagent.config.json`.
 - [x] T1.3 `unicode`: clasificación por categorías — Cf (invisibles/bidi), tag chars (U+E0000–E007F), variación selectora, homoglyphs confundibles y controles. Reporta offset + codepoint + categoría. **Nunca reescribe el archivo.**
 - [x] T1.4 `digest`: SHA-256 sobre bytes crudos; `digestNormalized` solo como campo de diagnóstico; detección de CRLF/BOM/no-UTF8 reportada, no corregida.
 - [x] T1.5 Detección estática de configs peligrosas: `ANTHROPIC_BASE_URL` (y equivalentes por proveedor), `Bash(*)`, `bypassPermissions`, `approvalMode: "never"`, `curl|sh`/`wget|sh`, escritura fuera de workspace, `permissions.additionalDirectories` amplios, MCP con `command` relativo o `args` con secretos inline.
@@ -337,7 +337,7 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 - [ ] Follow-up de T1.6: definir y exigir prefijos de IDs por pack cuando se establezcan los metadatos y el namespace de packs.
 - [x] T1.7 `rules/evaluator`: intérprete de predicados cerrado (sin eval, sin regex sobre input del usuario más allá del propio patrón de regla declarado y acotado a 200 chars).
 - [x] T1.8 `reporters/console`: salida legible con severidad por color, agrupación por artefacto, `--quiet`, `--json`, `NO_COLOR`.
-- [x] T1.9 `config`: `agentseal.config.json` + `--baseline` para adoptar sin ruido histórico.
+- [x] T1.9 `config`: `lockagent.config.json` + `--baseline` para adoptar sin ruido histórico.
 - [x] T1.10 25 reglas iniciales en `policies/` con fixture positivo y negativo cada una.
 
 **Criterios de aceptación**
@@ -359,12 +359,12 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 
 **Tareas**
 
-- [x] T2.1 `lock`: `agentseal lock [root]` genera o actualiza atómicamente `agent-lock.json`, con entradas ordenadas, hashes crudos, modos, provider y `trust` inicial `unsigned`; excluye el propio lockfile del inventario.
-- [x] T2.2 `verify`: `agentseal verify [root]` compara entradas, detecta altas/bajas/cambios y devuelve código 1 ante drift; muestra hashes y preview acotado de líneas actuales con invisibles como `·U+200B·`. El lockfile no guarda contenido anterior, por lo que no se presenta como diff completa.
-- [x] T2.3 `diff`: `agentseal diff <before> <after>` compara lockfiles validados; ignora solo `generatedAt`, informa cambios de metadatos/entradas/packs y conserva las diferencias de orden.
-- [x] T2.4 `trust`: `agentseal trust <path>` mueve `unsigned → reviewed` con atribución local de `git config user.name` y fecha; `--all` requiere `--yes` y solo modifica entradas unsigned.
+- [x] T2.1 `lock`: `lockagent lock [root]` genera o actualiza atómicamente `agent-lock.json`, con entradas ordenadas, hashes crudos, modos, provider y `trust` inicial `unsigned`; excluye el propio lockfile del inventario.
+- [x] T2.2 `verify`: `lockagent verify [root]` compara entradas, detecta altas/bajas/cambios y devuelve código 1 ante drift; muestra hashes y preview acotado de líneas actuales con invisibles como `·U+200B·`. El lockfile no guarda contenido anterior, por lo que no se presenta como diff completa.
+- [x] T2.3 `diff`: `lockagent diff <before> <after>` compara lockfiles validados; ignora solo `generatedAt`, informa cambios de metadatos/entradas/packs y conserva las diferencias de orden.
+- [x] T2.4 `trust`: `lockagent trust <path>` mueve `unsigned → reviewed` con atribución local de `git config user.name` y fecha; `--all` requiere `--yes` y solo modifica entradas unsigned.
 - [x] T2.5 Verificación de firmas para packs externos con sidecar v1 y política explícita `verify --trust-policy`; Ed25519 con `node:crypto` y Sigstore offline mediante Cosign v3.1.6 con trusted root local, validado con bundle firmado real en CI. Contrato en `docs/contracts-v1.md` §7.1.
-- [x] T2.6 Git hook `post-checkout` opcional: si hay `agent-lock.json` y el check falla, imprime advertencia antes de abrir el IDE. Instalación con `agentseal hooks install` (idempotente, respeta hooks existentes).
+- [x] T2.6 Git hook `post-checkout` opcional: si hay `agent-lock.json` y el check falla, imprime advertencia antes de abrir el IDE. Instalación con `lockagent hooks install` (idempotente, respeta hooks existentes).
 - [x] T2.7 `verify --ci` con exit codes estables y salida machine-readable.
 - [x] T2.8 Test de mutación: simular escritura de `.claude/settings.json` desde el "sandbox" y verificar que `verify` la detecta al reiniciar.
 - [x] T2.9 Documentación `docs/lockfile.md` con formato, garantías y límites (qué NO protege).
@@ -398,7 +398,7 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 - [x] T3.6 `engine/mcp_probe.py`: cliente JSON-RPC mínimo sobre stdio; `initialize` → `tools/list` → `tools/call` con argumentos *dummy*; guarda transcript y efectos observados. Detecta tools cuyo esquema promete una cosa y cuya ejecución hace otra.
 - [x] T3.7 Núcleo del proxy observador: socket Unix del host, puente loopback, allowlist exacta, resolución DNS fijada, bloqueo de destinos no globales y registro SNI/DNS; conserva `--network=none`. La conexión con el controlador/CLI (`--allow-egress`) queda para T3.9.
 - [x] T3.8 Reglas conductuales (12): lectura de `~/.ssh`, `~/.aws`, `.env`, tokens de sesión; escritura en config de **otro** agente; `curl|sh`; conexión a dominio no declarado; spawn de shell; modificación de `agent-lock.json`.
-- [ ] T3.9 `agentseal sandbox` CLI: `--hook <name>`, `--mcp <name>`, `--timeout`, `--allow-egress` (usa `allowDomains` de config), `--keep` (artefactos para inspección), `--json`. **Parcial: faltan `--mcp` (la imagen no tiene Node) y `--allow-egress` (Docker Desktop no permite montar el socket del proxy del host); `--hook` recibe el nombre del evento.**
+- [ ] T3.9 `lockagent sandbox` CLI: `--hook <name>`, `--mcp <name>`, `--timeout`, `--allow-egress` (usa `allowDomains` de config), `--keep` (artefactos para inspección), `--json`. **Parcial: faltan `--mcp` (la imagen no tiene Node) y `--allow-egress` (Docker Desktop no permite montar el socket del proxy del host); `--hook` recibe el nombre del evento.**
 - [x] T3.10 Mensaje de error de entorno: si no hay contenedor, explica cómo instalarlo y por qué la función no degrada.
 
 **Criterios de aceptación**
@@ -429,7 +429,7 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 - [ ] T4.5 `registry/verify`: consulta npm/PyPI/crates por existencia, fecha de creación, descargas y similitud con paquetes populares (Levenshtein). Clasifica `exists | missing | suspicious-similar | unknown`. Cache local con TTL.
 - [x] T4.6 Extracción de paquetes sugeridos en instrucciones (`npm i`, `pip install`, `npx`, `cargo add`, `uv add`) → verificación previa a cualquier sugerencia de remediación.
 - [ ] T4.7 Redacción de payload (`engine/payload.redact`): enmascara secretos, trunca a 12k tokens de forma determinista, elimina rutas absolutas del host.
-- [x] T4.8 `agentseal audit --semantic` con `--model`, `--max-artifacts`, `--fail-on`.
+- [x] T4.8 `lockagent audit --semantic` con `--model`, `--max-artifacts`, `--fail-on`.
 - [ ] T4.9 Suite adversarial de 20 injections contra el auditor; documentada en `benchmarks/attacks/semantic/`.
 
 **Criterios de aceptación**
@@ -455,12 +455,12 @@ Cada hito termina en un release publicable con demo reproducible. La columna **H
 
 - [x] T5.1 `reporters/sarif`: SARIF v2.1.0 válido contra el esquema oficial; `ruleId`, `level`, `locations` con offset/línea, `partialFingerprints` estables, `helpUri` a `docs/rules/<id>.md`.
 - [ ] T5.2 Golden files: 5 fixtures → SARIF esperado, comparados en CI.
-- [x] T5.3 `action/action.yml`: `uses: <org>/agentseal@v1` con inputs (`fail-on`, `mode`, `config`, `report`). Permisos mínimos: `contents: read`, `security-events: write`, `pull-requests: write`.
+- [x] T5.3 `action/action.yml`: `uses: <org>/lockagent@v1` con inputs (`fail-on`, `mode`, `config`, `report`). Permisos mínimos: `contents: read`, `security-events: write`, `pull-requests: write`.
 - [ ] T5.4 **(No necesario por ahora: la Action es compuesta y `scan` no usa Python.)** `action/Dockerfile`: Node 24 + Python 3.13 + wheel vendorizado. Sin `pull_request_target`, sin checkout del fork con secretos.
 - [ ] T5.5 Comentario de PR: diff de `agent-lock.json` + tabla de findings, idempotente (actualiza, no duplica).
 - [ ] T5.6 Verificación de subida a Code Scanning en un repo de prueba (screenshot en `docs/`).
 - [ ] T5.7 Publicación en GitHub Marketplace + tag móvil `v1` con tag inmutable firmado.
-- [x] T5.8 `claude-code-plugin/`: `plugin.json` + `SKILL.md` que invoca `agentseal scan` antes de instalar cualquier skill de terceros.
+- [x] T5.8 `claude-code-plugin/`: `plugin.json` + `SKILL.md` que invoca `lockagent scan` antes de instalar cualquier skill de terceros.
 - [x] T5.9 `docs/ci.md` con recetas para GitHub, GitLab y pre-commit.
 
 **Criterios de aceptación**
@@ -529,7 +529,7 @@ El objetivo de 20 contribuidores externos con PR fusionados **es un problema de 
 
 ### 5.4 Vía paralela: 100 PRs propios
 
-Reservar 2-3 h/semana desde el mes 1 (no desde el mes 5) para enviar reglas, tests y documentación a proyectos del nicho (uncloak, ipi-check, pipelock, Agent-Threat-Rules, mcp-posture). Registro con enlaces en `docs/evidence/`. Es la segunda vía objetiva y no depende de que AgentSeal despegue.
+Reservar 2-3 h/semana desde el mes 1 (no desde el mes 5) para enviar reglas, tests y documentación a proyectos del nicho (uncloak, ipi-check, pipelock, Agent-Threat-Rules, mcp-posture). Registro con enlaces en `docs/evidence/`. Es la segunda vía objetiva y no depende de que LockAgent despegue.
 
 ### 5.5 Instrumentación desde el día 1
 

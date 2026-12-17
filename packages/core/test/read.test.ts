@@ -60,7 +60,7 @@ import { readCapped } from '../src/io/read.js';
 let root = '';
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'agentseal-read-'));
+  root = await mkdtemp(join(tmpdir(), 'lockagent-read-'));
 });
 
 afterEach(async () => {

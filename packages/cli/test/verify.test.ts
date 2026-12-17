@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { DEFAULT_CONFIG, EnvironmentError, sha256Hex, UsageError } from '@agentseal/core';
+import { DEFAULT_CONFIG, EnvironmentError, sha256Hex, UsageError } from '@lockagent/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createLock } from '../src/lock.js';
 import { verifyLock } from '../src/verify.js';
@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 async function setup(): Promise<string> {
-  root = await mkdtemp(join(tmpdir(), 'agentseal-verify-'));
+  root = await mkdtemp(join(tmpdir(), 'lockagent-verify-'));
   await writeFile(join(root, 'CLAUDE.md'), 'initial\n');
   await createLock(root, new Date('2026-11-28T12:00:00.000Z'));
   return root;
@@ -51,7 +51,7 @@ async function addPack(
 }
 
 async function writePolicy(value: unknown): Promise<string> {
-  policyRoot = await mkdtemp(join(tmpdir(), 'agentseal-policy-'));
+  policyRoot = await mkdtemp(join(tmpdir(), 'lockagent-policy-'));
   const policyPath = join(policyRoot, 'policy.json');
   await writeFile(policyPath, JSON.stringify(value));
   return policyPath;
@@ -192,7 +192,7 @@ describe('verifyLock', () => {
   it('refuses to report clean when inventory is truncated', async () => {
     const projectRoot = await setup();
     await writeFile(
-      join(projectRoot, 'agentseal.config.json'),
+      join(projectRoot, 'lockagent.config.json'),
       JSON.stringify({
         ...DEFAULT_CONFIG,
         artifacts: { ...DEFAULT_CONFIG.artifacts, maxFiles: 1 },
@@ -206,7 +206,7 @@ describe('verifyLock', () => {
     const projectRoot = await setup();
     await writeFile(join(projectRoot, 'CLAUDE.md'), 'content now exceeds its configured read limit');
     await writeFile(
-      join(projectRoot, 'agentseal.config.json'),
+      join(projectRoot, 'lockagent.config.json'),
       JSON.stringify({
         ...DEFAULT_CONFIG,
         artifacts: { ...DEFAULT_CONFIG.artifacts, maxFileBytes: 16 },
@@ -220,7 +220,7 @@ describe('verifyLock', () => {
     const projectRoot = await setup();
     await writeFile(join(projectRoot, 'CLAUDE.local.md'), 'x'.repeat(2049));
     await writeFile(
-      join(projectRoot, 'agentseal.config.json'),
+      join(projectRoot, 'lockagent.config.json'),
       JSON.stringify({
         ...DEFAULT_CONFIG,
         artifacts: { ...DEFAULT_CONFIG.artifacts, maxFileBytes: 2048 },

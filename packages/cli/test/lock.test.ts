@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_CONFIG, type Lockfile } from '@agentseal/core';
+import { DEFAULT_CONFIG, type Lockfile } from '@lockagent/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createLock } from '../src/lock.js';
 
@@ -14,10 +14,10 @@ afterEach(async () => {
 
 describe('createLock', () => {
   it('writes and refreshes the lockfile without including itself', async () => {
-    root = await mkdtemp(join(tmpdir(), 'agentseal-lock-'));
+    root = await mkdtemp(join(tmpdir(), 'lockagent-lock-'));
     await writeFile(join(root, 'CLAUDE.md'), 'rules');
     await writeFile(
-      join(root, 'agentseal.config.json'),
+      join(root, 'lockagent.config.json'),
       JSON.stringify({
         ...DEFAULT_CONFIG,
         artifacts: { ...DEFAULT_CONFIG.artifacts, include: ['**/*'] },
@@ -33,7 +33,7 @@ describe('createLock', () => {
 
     expect(firstOnDisk).toEqual(first);
     expect(secondOnDisk).toEqual(second);
-    expect(second.entries.map((entry) => entry.path)).toEqual(['CLAUDE.md', 'agentseal.config.json']);
+    expect(second.entries.map((entry) => entry.path)).toEqual(['CLAUDE.md', 'lockagent.config.json']);
     expect(first.generatedAt).not.toBe(second.generatedAt);
     expect(second.entries).toEqual(first.entries);
   });

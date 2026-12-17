@@ -1,16 +1,16 @@
 {
-  "name": "@agentseal/engine-client",
+  "name": "@lockagent/engine-client",
   "version": "0.1.0-alpha.0",
   "type": "module",
-  "description": "Typed NDJSON RPC client for the AgentSeal Python engine.",
+  "description": "Typed NDJSON RPC client for the LockAgent Python engine.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pabloios/agentseal.git",
+    "url": "git+https://github.com/pabloios/lockagent.git",
     "directory": "packages/engine-client"
   },
-  "homepage": "https://github.com/pabloios/agentseal#readme",
-  "bugs": "https://github.com/pabloios/agentseal/issues",
+  "homepage": "https://github.com/pabloios/lockagent#readme",
+  "bugs": "https://github.com/pabloios/lockagent/issues",
   "main": "./dist/index.js",
   "files": [
     "dist"

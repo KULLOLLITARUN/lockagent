@@ -1,4 +1,4 @@
-# AgentSeal lockfile v1
+# LockAgent lockfile v1
 
 `agent-lock.json` is the baseline of agent configuration surfaces for a repository.
 It is generated locally and validated before it is consumed by `verify` or `diff`.
@@ -6,11 +6,11 @@ It is generated locally and validated before it is consumed by `verify` or `diff
 ## Generate and refresh
 
 ```bash
-agentseal lock [root]
-agentseal verify [root]
-agentseal diff <before-lockfile> <after-lockfile>
-agentseal trust <path>
-agentseal trust --all --yes
+lockagent lock [root]
+lockagent verify [root]
+lockagent diff <before-lockfile> <after-lockfile>
+lockagent trust <path>
+lockagent trust --all --yes
 ```
 
 With no root, both `lock` and `verify` use the current directory. `lock` writes
@@ -22,7 +22,7 @@ its own inventory.
 ```json
 {
   "lockfileVersion": 1,
-  "tool": "agentseal/0.1.0-alpha.0",
+  "tool": "lockagent/0.1.0-alpha.0",
   "generatedAt": "2026-12-07T16:30:53.206Z",
   "entries": [
     {
@@ -50,7 +50,7 @@ duplicate paths and Unicode paths outside NFC are rejected.
 | Field | Meaning |
 |---|---|
 | `lockfileVersion` | Public format version. Only `1` is accepted. |
-| `tool` | AgentSeal implementation identifier that generated the file. |
+| `tool` | LockAgent implementation identifier that generated the file. |
 | `generatedAt` | ISO 8601 UTC timestamp. It is metadata, not part of semantic verification. |
 | `entries` | Agent configuration surfaces found in the repository inventory. |
 | `packs` | External rule or skill packs whose exact blobs are tracked by digest. |
@@ -90,7 +90,7 @@ and removals are reported separately.
 - `reviewed` means a local reviewer accepted the current entry.
 - `pinned-upstream` is a non-cryptographic upstream-pinned annotation.
 
-`agentseal trust <path>` changes one unsigned entry. `trust --all --yes` changes
+`lockagent trust <path>` changes one unsigned entry. `trust --all --yes` changes
 every unsigned entry and requires explicit confirmation. The reviewer identity
 comes from `git config user.name` and the result has a UTC timestamp.
 
@@ -100,9 +100,9 @@ Pack signatures use a separate sidecar and explicit trust policy. See
 ## Verify
 
 ```bash
-agentseal verify [root]
-agentseal verify [root] --ci
-agentseal verify [root] --trust-policy policy.json
+lockagent verify [root]
+lockagent verify [root] --ci
+lockagent verify [root] --trust-policy policy.json
 ```
 
 `verify` reloads and strictly validates `agent-lock.json`, inventories the
@@ -117,7 +117,7 @@ Exit codes:
 | `2` | Usage, malformed JSON, invalid schema or invalid trust input. |
 | `3` | Environment or engine failure, including incomplete inventory or unavailable verification dependencies. |
 
-For modified files, AgentSeal reports before/after SHA-256 values and a bounded
+For modified files, LockAgent reports before/after SHA-256 values and a bounded
 preview of the current text with invisible characters escaped. Previous file
 contents are not stored in the lockfile.
 
@@ -127,7 +127,7 @@ normal mode retains the human-readable report.
 ## Diff
 
 ```bash
-agentseal diff before/agent-lock.json after/agent-lock.json
+lockagent diff before/agent-lock.json after/agent-lock.json
 ```
 
 `diff` validates both lockfiles and compares:
@@ -143,7 +143,7 @@ is reported independently.
 
 ## Limits and guarantees
 
-AgentSeal guarantees only the conditions described in this file and in
+LockAgent guarantees only the conditions described in this file and in
 [`contracts-v1.md`](contracts-v1.md). It does not prevent a malicious process
 from modifying files after verification, and it does not provide an authenticated
 chain of custody.

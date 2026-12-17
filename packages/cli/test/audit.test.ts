@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Artifact } from '@agentseal/core';
+import type { Artifact } from '@lockagent/core';
 import { extractPackages, lookupPackage } from '../src/packages.js';
 import { assertSafeBaseUrl, redact, reviewArtifact, type Backend } from '../src/semantic.js';
 

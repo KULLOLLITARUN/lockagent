@@ -844,7 +844,7 @@ def _write_events(path: Path, events: list[dict[str, object]]) -> None:
         raise TraceError("normalized trace parent must be an existing directory")
     try:
         descriptor, temporary_name = tempfile.mkstemp(
-            prefix=".agentseal-trace-", dir=path.parent
+            prefix=".lockagent-trace-", dir=path.parent
         )
     except OSError as error:
         raise TraceError(f"could not create normalized trace: {error}") from error
@@ -879,7 +879,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         summary = normalize_trace(arguments[0], arguments[1])
     except TraceError as error:
-        print(f"agentseal trace: {error}", file=sys.stderr)
+        print(f"lockagent trace: {error}", file=sys.stderr)
         return 1
     print(json.dumps(asdict(summary)))
     return 0

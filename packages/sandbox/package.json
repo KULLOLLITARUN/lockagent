@@ -1,16 +1,16 @@
 {
-  "name": "@agentseal/sandbox",
+  "name": "@lockagent/sandbox",
   "version": "0.1.0-alpha.0",
   "type": "module",
-  "description": "Container runtime detection for AgentSeal behavioral sandbox.",
+  "description": "Container runtime detection for LockAgent behavioral sandbox.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pabloios/agentseal.git",
+    "url": "git+https://github.com/pabloios/lockagent.git",
     "directory": "packages/sandbox"
   },
-  "homepage": "https://github.com/pabloios/agentseal#readme",
-  "bugs": "https://github.com/pabloios/agentseal/issues",
+  "homepage": "https://github.com/pabloios/lockagent#readme",
+  "bugs": "https://github.com/pabloios/lockagent/issues",
   "main": "./dist/index.js",
   "files": [
     "dist"

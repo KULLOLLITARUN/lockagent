@@ -1,5 +1,5 @@
 /**
- * AgentSeal — domain model v1.
+ * LockAgent — domain model v1.
  *
  * FROZEN CONTRACT. See docs/contracts-v1.md §2.
  * Changing anything here after v0.1.0 is a breaking change, not a refactor.
@@ -434,7 +434,7 @@ export interface Degraded {
 export interface Report {
   readonly schemaVersion: '1';
   readonly tool: {
-    readonly name: 'agentseal';
+    readonly name: 'lockagent';
     readonly version: string;
     readonly engineVersion: string | null;
   };

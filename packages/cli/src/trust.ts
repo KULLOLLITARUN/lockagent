@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { loadLockfile, resolveRoot, UsageError, type Lockfile } from '@agentseal/core';
+import { loadLockfile, resolveRoot, UsageError, type Lockfile } from '@lockagent/core';
 import type { TrustTarget } from './args.js';
 import { writeLockfileAtomically } from './lock.js';
 

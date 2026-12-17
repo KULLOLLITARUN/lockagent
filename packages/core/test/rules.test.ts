@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 async function rulesDir(files: Record<string, string>): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'agentseal-rules-'));
+  const dir = await mkdtemp(join(tmpdir(), 'lockagent-rules-'));
   dirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     await writeFile(join(dir, name), content, 'utf8');
@@ -116,7 +116,7 @@ describe('loadBuiltinRules', () => {
         const content = decodeFixtureContent(
           await readFile(join(pack.dir, '..', fixturePath), 'utf8'),
         );
-        const root = await mkdtemp(join(tmpdir(), 'agentseal-policy-fixture-'));
+        const root = await mkdtemp(join(tmpdir(), 'lockagent-policy-fixture-'));
         dirs.push(root);
         const path = fixtureArtifactPath(rule.rule.surface, extname(fixturePath));
         const absolutePath = join(root, path);

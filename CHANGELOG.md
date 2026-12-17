@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Renamed the project from AgentSeal to LockAgent: npm packages are now
+  `@lockagent/*`, the CLI is `lockagent`, config is `lockagent.config.json`
+  and env vars start with `LOCKAGENT_`. The lockfile is still `agent-lock.json`
 - Static scan of agent configuration, instructions and MCP files
-- `agentseal.lock` and verification against it
-- `agentseal sandbox`: traced, network-less container run with behavioral rules
+- `agent-lock.json` and verification against it
+- `lockagent sandbox`: traced, network-less container run with behavioral rules
 - `scan --sarif`, GitHub Action and Claude Code plugin
 - `audit --packages` and `audit --semantic`
 - Benchmark corpus (`make bench`)

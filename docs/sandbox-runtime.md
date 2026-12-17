@@ -1,6 +1,6 @@
 # Sandbox runtime detection
 
-`@agentseal/sandbox` detects a container runtime before AgentSeal starts a
+`@lockagent/sandbox` detects a container runtime before LockAgent starts a
 behavioral sandbox run. Detection is fail-closed and does not execute the hook
 or MCP server.
 
@@ -23,7 +23,7 @@ The image reference includes an OCI digest; tagged image names are not sufficien
 as the sandbox image contract.
 
 ```ts
-import { detectSandboxRuntime } from '@agentseal/sandbox';
+import { detectSandboxRuntime } from '@lockagent/sandbox';
 
 const runtime = await detectSandboxRuntime('auto');
 if (!runtime.available) {
@@ -48,12 +48,12 @@ The command disables networking, mounts the root filesystem read-only, limits
 PIDs/memory/CPU, enables `no-new-privileges` and provides a noexec/nosuid `/tmp`.
 The runner and `strace` run as root with only `SETUID`, `SETGID`, `SYS_PTRACE`,
 `KILL` and `DAC_OVERRIDE`. `strace -u agent` runs the workload as UID 1000 with
-no capabilities, so it cannot signal the tracer. It cannot reach `/agentseal/out`
-either, because the image makes `/agentseal` a root-only directory. That parent
+no capabilities, so it cannot signal the tracer. It cannot reach `/lockagent/out`
+either, because the image makes `/lockagent` a root-only directory. That parent
 matters: Docker Desktop does not enforce file permissions inside bind mounts.
 
 The input snapshot is mounted read-only at `/work`. An empty, separate output
-directory is mounted writable at `/agentseal/out`; these paths cannot overlap, be
+directory is mounted writable at `/lockagent/out`; these paths cannot overlap, be
 symlinks, contain commas, or name filesystem roots. Image pulling is disabled:
 the pinned image must already exist locally. The builder only prepares argv;
 it does not start containers or run repository code.
@@ -62,7 +62,7 @@ it does not start containers or run repository code.
 
 Egress remains disabled unless the host explicitly starts an `EgressProxyServer`
 and passes its Unix socket to `createSandboxRunCommand`. The socket is mounted
-at `/run/agentseal-egress.sock`; the container keeps `--network=none`. The
+at `/run/lockagent-egress.sock`; the container keeps `--network=none`. The
 traced runner starts a loopback-only HTTP proxy bridge and supplies proxy
 environment variables only to the workload. Workloads that ignore proxy
 variables still cannot reach the network directly.
@@ -98,26 +98,26 @@ Docker/Podman sandbox; the immutable sandbox image digest is still a placeholder
 argument vector and invokes only `/usr/bin/strace` with file, network, process,
 and signal tracing enabled, including `-ttt` timestamps. The workload runs
 with an empty environment by default; proxy mode adds only loopback proxy
-variables. Its trace is written to `/agentseal/out/raw`. Shell parsing is not used.
+variables. Its trace is written to `/lockagent/out/raw`. Shell parsing is not used.
 
 The runner refuses to start unless the image contains
-`/etc/agentseal-sandbox`, a root-owned, non-writable regular file containing
-`agentseal-sandbox-v1`. The image must provide this marker before the runner is
+`/etc/lockagent-sandbox`, a root-owned, non-writable regular file containing
+`lockagent-sandbox-v1`. The image must provide this marker before the runner is
 packaged for use. The module is intended to be the container's PID 1: after a
 maximum 30-second timeout it sends `SIGTERM`, escalates to `SIGKILL` for the
 traced process group, and exits so the container runtime can clean up remaining
 processes in the container. Workload stdout and stderr are written to exclusive,
-mode-0644 files at `/agentseal/out/stdout.log` and `/agentseal/out/stderr.log`; they never share the
+mode-0644 files at `/lockagent/out/stdout.log` and `/lockagent/out/stderr.log`; they never share the
 RPC engine's stdout protocol stream.
 
 `engine/mcp_probe.py` launches MCP stdio servers under the same tracer, relays
 newline-delimited JSON-RPC over pipes, and writes the bounded transcript to
-`/agentseal/out`. It requires the same image marker and uses only a fixed sandbox `PATH`
+`/lockagent/out`. It requires the same image marker and uses only a fixed sandbox `PATH`
 plus loopback proxy variables when egress is configured, never the host
 environment. `safe-call` remains opt-in because it invokes tool code, even
 though its dummy arguments and process are sandboxed.
 
-This runner does not start Docker or Podman on the host; `agentseal sandbox`
+This runner does not start Docker or Podman on the host; `lockagent sandbox`
 does. It runs the published image pinned in `packages/sandbox/src/runtime.ts`
 and never pulls it by itself. To test a change to the image, build it with
 `make sandbox-image` and pass the printed digest as `--image-digest`.

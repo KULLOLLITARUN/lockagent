@@ -92,7 +92,7 @@ def create_snapshot(
         )
 
     staging = tempfile.NamedTemporaryFile(
-        prefix=".agentseal-snapshot-",
+        prefix=".lockagent-snapshot-",
         suffix=".tmp",
         dir=archive.parent,
         delete=False,
@@ -209,7 +209,7 @@ def set_reproducible_metadata(info: tarfile.TarInfo) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Create an AgentSeal sandbox snapshot")
+    parser = argparse.ArgumentParser(description="Create an LockAgent sandbox snapshot")
     parser.add_argument("source", help="source repository directory")
     parser.add_argument("destination", help="output tar archive")
     parser.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES)

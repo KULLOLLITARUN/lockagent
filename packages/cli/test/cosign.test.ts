@@ -1,6 +1,6 @@
 import { access, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { EnvironmentError } from '@agentseal/core';
+import { EnvironmentError } from '@lockagent/core';
 import { verifySigstoreBlob, type CosignExecutor } from '../src/cosign.js';
 
 const input = {
@@ -69,12 +69,12 @@ describe('verifySigstoreBlob', () => {
   });
 
   describe('verifySigstoreBlob with real Cosign', () => {
-    const enabled = process.env.AGENTSEAL_COSIGN_E2E === '1';
+    const enabled = process.env.LOCKAGENT_COSIGN_E2E === '1';
 
     it.skipIf(!enabled)('verifies a real signed release bundle against the local trusted root', async () => {
-      const blobPath = process.env.AGENTSEAL_COSIGN_E2E_BLOB;
-      const bundlePath = process.env.AGENTSEAL_COSIGN_E2E_BUNDLE;
-      const trustedRootPath = process.env.AGENTSEAL_COSIGN_E2E_TRUSTED_ROOT;
+      const blobPath = process.env.LOCKAGENT_COSIGN_E2E_BLOB;
+      const bundlePath = process.env.LOCKAGENT_COSIGN_E2E_BUNDLE;
+      const trustedRootPath = process.env.LOCKAGENT_COSIGN_E2E_TRUSTED_ROOT;
       if (blobPath === undefined || bundlePath === undefined || trustedRootPath === undefined) {
         throw new Error('real Cosign test requires blob, bundle, and trusted-root paths');
       }

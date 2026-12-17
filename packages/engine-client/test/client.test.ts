@@ -184,7 +184,7 @@ describe('EngineClient', () => {
   it('reports a missing engine executable with a stable error code', async () => {
     await expect(
       EngineClient.connect({
-        executable: '/missing/agentseal-engine',
+        executable: '/missing/lockagent-engine',
         args: [],
         cwd: process.cwd(),
         env: {},
@@ -227,7 +227,7 @@ describe('EngineClient', () => {
   });
 
   it('creates a snapshot with the real Python engine', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'agentseal-rpc-snapshot-source-'));
+    const root = await mkdtemp(join(tmpdir(), 'lockagent-rpc-snapshot-source-'));
     const inputFile = join(root, 'AGENTS.md');
     let client: EngineClient | undefined;
     try {

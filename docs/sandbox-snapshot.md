@@ -7,7 +7,7 @@ the repository.
 ## Create a snapshot
 
 ```bash
-python3 engine/snapshot.py /path/to/repository /tmp/agentseal-snapshot.tar
+python3 engine/snapshot.py /path/to/repository /tmp/lockagent-snapshot.tar
 ```
 
 Python API:
@@ -17,7 +17,7 @@ from engine.snapshot import create_snapshot
 
 result = create_snapshot(
     "/path/to/repository",
-    "/tmp/agentseal-snapshot.tar",
+    "/tmp/lockagent-snapshot.tar",
 )
 ```
 

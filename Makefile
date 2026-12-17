@@ -17,8 +17,8 @@ build:
 
 # Prints the digest to pass as --image-digest.
 sandbox-image:
-	docker build -f docker/sandbox.Dockerfile -t ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0 .
-	docker image inspect --format '{{.Id}}' ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0
+	docker build -f docker/sandbox.Dockerfile -t ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0 .
+	docker image inspect --format '{{.Id}}' ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0
 
 ci: typecheck test test-snapshot build
 

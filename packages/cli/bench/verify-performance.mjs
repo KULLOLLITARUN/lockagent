@@ -9,7 +9,7 @@ import { verifyLock } from '../dist/verify.js';
 const artifactCount = 500;
 const runs = 3;
 const budgetMs = 300;
-const root = await mkdtemp(join(tmpdir(), 'agentseal-verify-bench-'));
+const root = await mkdtemp(join(tmpdir(), 'lockagent-verify-bench-'));
 
 try {
   const artifacts = join(root, 'artifacts');
@@ -24,13 +24,13 @@ try {
     );
   }
   await writeFile(
-    join(root, 'agentseal.config.json'),
+    join(root, 'lockagent.config.json'),
     JSON.stringify({
       ...DEFAULT_CONFIG,
       artifacts: {
         ...DEFAULT_CONFIG.artifacts,
         include: ['artifacts/**/*.md'],
-        exclude: ['agentseal.config.json'],
+        exclude: ['lockagent.config.json'],
       },
     }),
   );

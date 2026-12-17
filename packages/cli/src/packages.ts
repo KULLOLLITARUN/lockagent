@@ -1,4 +1,4 @@
-import { buildFinding, type Artifact, type Finding, type RegistryName, type Rule } from '@agentseal/core';
+import { buildFinding, type Artifact, type Finding, type RegistryName, type Rule } from '@lockagent/core';
 
 export interface PackageMention {
   readonly registry: RegistryName;
@@ -56,7 +56,7 @@ export async function lookupPackage(
 ): Promise<PackageStatus> {
   try {
     const response = await request(URLS[registry](name), {
-      headers: { 'user-agent': 'agentseal' },
+      headers: { 'user-agent': 'lockagent' },
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });

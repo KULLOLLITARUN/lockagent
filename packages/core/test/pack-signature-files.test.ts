@@ -19,7 +19,7 @@ afterEach(async () => {
 describe('loadPackSignatureFiles', () => {
   it('loads the sidecar, explicit policy, and trusted root bytes', async () => {
     project = await tempProject();
-    policyRoot = await mkdtemp(join(tmpdir(), 'agentseal-policy-'));
+    policyRoot = await mkdtemp(join(tmpdir(), 'lockagent-policy-'));
     const { publicKey } = generateKeyPairSync('ed25519');
     const publicKeyBase64 = publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
     await put(

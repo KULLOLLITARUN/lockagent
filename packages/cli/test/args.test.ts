@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, UsageError } from '@agentseal/core';
+import { DEFAULT_CONFIG, UsageError } from '@lockagent/core';
 import { describe, expect, it } from 'vitest';
 import { parseArgs, resolveScanOptions } from '../src/args.js';
 

@@ -36,7 +36,7 @@ MAX_TUNNEL_BYTES = 64 * 1024 * 1024
 MAX_PROXY_CONNECTIONS = 32
 MAX_PROXY_LOG_BYTES = 10 * 1024 * 1024
 MAX_PROXY_LOG_EVENTS = 10_000
-SANDBOX_EGRESS_SOCKET = "/run/agentseal-egress.sock"
+SANDBOX_EGRESS_SOCKET = "/run/lockagent-egress.sock"
 _LOGGER = logging.getLogger(__name__)
 
 

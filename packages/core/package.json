@@ -1,16 +1,16 @@
 {
-  "name": "@agentseal/core",
+  "name": "@lockagent/core",
   "version": "0.1.0-alpha.0",
   "type": "module",
-  "description": "Inventory, provenance and rule evaluation core for AgentSeal.",
+  "description": "Inventory, provenance and rule evaluation core for LockAgent.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pabloios/agentseal.git",
+    "url": "git+https://github.com/pabloios/lockagent.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/pabloios/agentseal#readme",
-  "bugs": "https://github.com/pabloios/agentseal/issues",
+  "homepage": "https://github.com/pabloios/lockagent#readme",
+  "bugs": "https://github.com/pabloios/lockagent/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

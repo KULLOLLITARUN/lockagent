@@ -198,7 +198,7 @@ class McpProbeTests(unittest.TestCase):
             with self.assertRaises(McpProbeError) as raised:
                 probe_mcp(
                     ["untrusted-server"],
-                    "/agentseal/out/mcp.jsonl",
+                    "/lockagent/out/mcp.jsonl",
                     cwd="/work/../../etc",
                 )
 
@@ -235,7 +235,7 @@ class McpProbeTests(unittest.TestCase):
         )
         self.assertEqual(
             call_request["params"]["arguments"],
-            {"query": "agentseal-placeholder", "limit": 0},
+            {"query": "lockagent-placeholder", "limit": 0},
         )
         self.assertEqual(
             {anomaly["kind"] for anomaly in result.anomalies},

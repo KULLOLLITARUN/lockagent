@@ -30,7 +30,7 @@ export class SandboxRuntimeError extends Error {
   }
 }
 
-export const SANDBOX_IMAGE_REFERENCE = 'ghcr.io/pabloios/agentseal-sandbox:0.1.0-alpha.0';
+export const SANDBOX_IMAGE_REFERENCE = 'ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0';
 // Published by .github/workflows/sandbox-image.yml. A change to engine/ or the
 // Dockerfile publishes a new digest: update this line to use it.
 export const SANDBOX_IMAGE_DIGEST =

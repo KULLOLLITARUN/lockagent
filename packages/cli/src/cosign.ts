@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EnvironmentError } from '@agentseal/core';
+import { EnvironmentError } from '@lockagent/core';
 
 const COSIGN_COMMAND = 'cosign';
 const COSIGN_TIMEOUT_MS = 30_000;
@@ -35,7 +35,7 @@ export async function verifySigstoreBlob(
   input: SigstoreBlobInput,
   executor: CosignExecutor = executeCosign,
 ): Promise<boolean> {
-  const directory = await mkdtemp(join(tmpdir(), 'agentseal-cosign-'));
+  const directory = await mkdtemp(join(tmpdir(), 'lockagent-cosign-'));
   try {
     const blobPath = join(directory, 'pack.blob');
     const bundlePath = join(directory, 'bundle.json');

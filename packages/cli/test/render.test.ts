@@ -1,4 +1,4 @@
-import type { Finding, Report, Severity } from '@agentseal/core';
+import type { Finding, Report, Severity } from '@lockagent/core';
 import { describe, expect, it } from 'vitest';
 import { renderHuman, shouldUseColor, toJsonReport } from '../src/render.js';
 
@@ -26,7 +26,7 @@ const findings = [
 
 const report: Report = {
   schemaVersion: '1',
-  tool: { name: 'agentseal', version: '0.1.0-test', engineVersion: null },
+  tool: { name: 'lockagent', version: '0.1.0-test', engineVersion: null },
   run: {
     id: 'run-test',
     startedAt: '2026-01-01T00:00:00.000Z',

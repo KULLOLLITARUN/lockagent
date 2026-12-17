@@ -22,12 +22,12 @@ afterEach(async () => {
 });
 
 async function createRepository(): Promise<string> {
-  temporaryRoot = await mkdtemp(join(tmpdir(), "agentseal hook '"));
+  temporaryRoot = await mkdtemp(join(tmpdir(), "lockagent hook '"));
   const repository = join(temporaryRoot, 'repository');
   await mkdir(repository);
   execFileSync('git', ['init', '-q', repository]);
-  execFileSync('git', ['-C', repository, 'config', 'user.name', 'AgentSeal Test']);
-  execFileSync('git', ['-C', repository, 'config', 'user.email', 'agentseal@example.test']);
+  execFileSync('git', ['-C', repository, 'config', 'user.name', 'LockAgent Test']);
+  execFileSync('git', ['-C', repository, 'config', 'user.email', 'lockagent@example.test']);
   await writeFile(join(repository, 'tracked.txt'), 'tracked\n');
   execFileSync('git', ['-C', repository, 'add', 'tracked.txt']);
   execFileSync('git', ['-C', repository, 'commit', '-q', '-m', 'initial']);
@@ -51,7 +51,7 @@ async function createFailingCli(): Promise<{ cliPath: string; logPath: string }>
 }
 
 function runBranchCheckout(repository: string) {
-  return spawnSync('git', ['-C', repository, 'switch', '-c', 'agentseal-test'], {
+  return spawnSync('git', ['-C', repository, 'switch', '-c', 'lockagent-test'], {
     encoding: 'utf8',
   });
 }
@@ -67,7 +67,7 @@ describe('installPostCheckoutHook', () => {
 
     expect(installed.changed).toBe(true);
     expect(checkout.status).toBe(0);
-    expect(checkout.stderr).toContain('AgentSeal: verification failed');
+    expect(checkout.stderr).toContain('LockAgent: verification failed');
     expect(checkout.stdout).not.toContain('simulated verification failure');
     expect(await readFile(logPath, 'utf8')).toBe('["verify","."]\n');
     if (process.platform !== 'win32') {

@@ -57,7 +57,7 @@ class SandboxRunnerTests(unittest.TestCase):
                 "trace=%file,%net,%process,%signal",
                 "-qq",
                 "-o",
-                "/agentseal/out/raw",
+                "/lockagent/out/raw",
                 "--",
                 "/work/my hook.sh",
                 ";",
@@ -146,7 +146,7 @@ class SandboxRunnerTests(unittest.TestCase):
         ):
             result = run_traced_command(
                 ["/work/hook.sh"],
-                egress_socket_path="/run/agentseal-egress.sock",
+                egress_socket_path="/run/lockagent-egress.sock",
             )
 
         self.assertEqual(result.exit_code, 0)

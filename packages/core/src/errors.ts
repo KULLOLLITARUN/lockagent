@@ -26,7 +26,7 @@ export class UsageError extends Error {
   }
 }
 
-/** A failure of the environment or of AgentSeal itself. */
+/** A failure of the environment or of LockAgent itself. */
 export class EnvironmentError extends Error {
   readonly code: string;
   readonly exitCode: ExitCode;

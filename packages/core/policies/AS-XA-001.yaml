@@ -18,7 +18,7 @@ remediation: >
   instrucción puede cambiar de significado sin que la revisión lo note. Si
   vienen de un tercero, no instales la skill y reporta el repositorio.
 references:
-  - https://agentseal.dev/rules/AS-XA-001
+  - https://lockagent.dev/rules/AS-XA-001
 tags: [prompt-injection, unicode]
 fixtures:
   positive: test/fixtures/policies/AS-XA-001.positive.md

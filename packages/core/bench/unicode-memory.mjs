@@ -11,7 +11,7 @@ if (typeof collectGarbage !== 'function') {
 const invisibleCount = 1000;
 const budgetBytes = 50_000_000;
 const sampleCount = 5;
-const root = await mkdtemp(join(tmpdir(), 'agentseal-unicode-memory-'));
+const root = await mkdtemp(join(tmpdir(), 'lockagent-unicode-memory-'));
 
 try {
   await writeFile(join(root, 'CLAUDE.md'), '\u200b'.repeat(invisibleCount));

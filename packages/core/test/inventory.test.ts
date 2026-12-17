@@ -100,12 +100,12 @@ describe('discover — surfaces', () => {
 
   it('discovers the project config as a shared surface', async () => {
     const root = await setup();
-    await put(root, 'agentseal.config.json', '{}');
+    await put(root, 'lockagent.config.json', '{}');
 
     const result = await discover({ root });
 
-    expect(paths(result)).toContain('agentseal.config.json');
-    expect(result.artifacts.find((artifact) => artifact.path === 'agentseal.config.json')?.provider)
+    expect(paths(result)).toContain('lockagent.config.json');
+    expect(result.artifacts.find((artifact) => artifact.path === 'lockagent.config.json')?.provider)
       .toBe('shared');
     expect(await detectProviders(root)).toContain('shared');
   });
@@ -498,7 +498,7 @@ describe('resolveRoot', () => {
   });
 
   it('rejects a missing path', async () => {
-    await expect(resolveRoot('/definitely/not/here/agentseal')).rejects.toBeInstanceOf(UsageError);
+    await expect(resolveRoot('/definitely/not/here/lockagent')).rejects.toBeInstanceOf(UsageError);
   });
 
   it('rejects a file', async () => {

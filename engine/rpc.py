@@ -150,7 +150,7 @@ def _serve(
                 if not _sandbox_available():
                     raise RpcRequestError(
                         "CAPABILITY_MISSING",
-                        "sandbox.run requires the AgentSeal sandbox image",
+                        "sandbox.run requires the LockAgent sandbox image",
                     )
                 try:
                     result = run_traced_command(command, timeout_seconds=timeout_seconds)
@@ -296,7 +296,7 @@ class _SessionArtifacts:
 
     def snapshot_path(self, request_id: str) -> Path:
         if self.directory is None:
-            self.directory = Path(tempfile.mkdtemp(prefix="agentseal-rpc-"))
+            self.directory = Path(tempfile.mkdtemp(prefix="lockagent-rpc-"))
         return self.directory / f"snapshot-{request_id}.tar"
 
     def preserve(self) -> None:

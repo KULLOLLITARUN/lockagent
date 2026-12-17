@@ -56,7 +56,7 @@ describe('walk — special filesystem entries', () => {
       isCharacterDevice: () => true,
     });
 
-    const result = await walk('/tmp/agentseal-device-fixture');
+    const result = await walk('/tmp/lockagent-device-fixture');
 
     expect(result.files).toHaveLength(0);
     expect(result.skipped).toEqual([{ path: 'device', reason: 'unreadable' }]);
@@ -65,7 +65,7 @@ describe('walk — special filesystem entries', () => {
   it('reports an unreadable root directory', async () => {
     fsMocks.readdir.mockRejectedValue(new Error('permission denied'));
 
-    const result = await walk('/tmp/agentseal-unreadable-root');
+    const result = await walk('/tmp/lockagent-unreadable-root');
 
     expect(result.skipped).toEqual([{ path: '.', reason: 'unreadable' }]);
   });
@@ -76,7 +76,7 @@ describe('walk — special filesystem entries', () => {
       .mockRejectedValueOnce(new Error('permission denied'));
     fsMocks.lstat.mockResolvedValue({ size: 1, mode: 0o100644 });
 
-    const result = await walk('/tmp/agentseal-readable-root');
+    const result = await walk('/tmp/lockagent-readable-root');
 
     expect(result.skipped).toEqual([{ path: 'blocked', reason: 'unreadable' }]);
     expect(result.files.map((file) => file.relPath)).toEqual(['safe.md']);
@@ -94,7 +94,7 @@ describe('walk — special filesystem entries', () => {
     ]);
     fsMocks.lstat.mockRejectedValue(new Error('entry vanished'));
 
-    const result = await walk('/tmp/agentseal-vanished-entry');
+    const result = await walk('/tmp/lockagent-vanished-entry');
 
     expect(result.skipped).toEqual([{ path: 'vanished', reason: 'unreadable' }]);
   });
@@ -103,7 +103,7 @@ describe('walk — special filesystem entries', () => {
     fsMocks.readdir.mockResolvedValue([fileEntry('vanished.md')]);
     fsMocks.lstat.mockRejectedValue(new Error('file vanished'));
 
-    const result = await walk('/tmp/agentseal-vanished-file');
+    const result = await walk('/tmp/lockagent-vanished-file');
 
     expect(result.skipped).toEqual([{ path: 'vanished.md', reason: 'unreadable' }]);
   });
@@ -112,7 +112,7 @@ describe('walk — special filesystem entries', () => {
     fsMocks.readdir.mockResolvedValue([fileEntry('large.md')]);
     fsMocks.lstat.mockResolvedValue({ size: 6, mode: 0o100644 });
 
-    const result = await walk('/tmp/agentseal-total-byte-limit', {
+    const result = await walk('/tmp/lockagent-total-byte-limit', {
       maxFileBytes: 10,
       maxTotalBytes: 5,
     });
@@ -127,7 +127,7 @@ describe('walk — special filesystem entries', () => {
       .mockResolvedValueOnce([fileEntry('nested.md')]);
     fsMocks.lstat.mockResolvedValue({ size: 1, mode: 0o100644 });
 
-    const result = await walk('/tmp/agentseal-nested-file-limit', { maxFiles: 1 });
+    const result = await walk('/tmp/lockagent-nested-file-limit', { maxFiles: 1 });
 
     expect(result.files.map((file) => file.relPath)).toEqual(['a.md']);
     expect(result.truncated).toBe(true);
@@ -138,7 +138,7 @@ describe('walk — special filesystem entries', () => {
     now.mockReturnValueOnce(0).mockReturnValueOnce(1);
 
     try {
-      const result = await walk('/tmp/agentseal-expired-time-budget', { timeBudgetMs: 0 });
+      const result = await walk('/tmp/lockagent-expired-time-budget', { timeBudgetMs: 0 });
 
       expect(result.files).toHaveLength(0);
       expect(result.truncated).toBe(true);

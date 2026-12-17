@@ -78,11 +78,11 @@ export async function createSandboxRunCommand(
       '--user=0:0',
       '--tmpfs=/tmp:rw,noexec,nosuid,size=64m',
       `--mount=type=bind,source=${snapshot},target=/work,readonly`,
-      `--mount=type=bind,source=${output},target=/agentseal/out`,
+      `--mount=type=bind,source=${output},target=/lockagent/out`,
       ...(proxySocket === undefined
         ? []
         : [
-            `--mount=type=bind,source=${proxySocket},target=/run/agentseal-egress.sock`,
+            `--mount=type=bind,source=${proxySocket},target=/run/lockagent-egress.sock`,
           ]),
       '--workdir=/work',
       config.image,
@@ -162,7 +162,7 @@ function validateImage(image: string): void {
   const prefix = `${SANDBOX_IMAGE_REFERENCE}@sha256:`;
   if (!image.startsWith(prefix)) {
     throw new SandboxContainerConfigError(
-      'sandbox image must use the AgentSeal image repository and an immutable sha256 digest',
+      'sandbox image must use the LockAgent image repository and an immutable sha256 digest',
     );
   }
   const digest = image.slice(prefix.length);

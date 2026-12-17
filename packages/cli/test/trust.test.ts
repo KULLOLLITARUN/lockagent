@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadLockfile, UsageError } from '@agentseal/core';
+import { loadLockfile, UsageError } from '@lockagent/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createLock } from '../src/lock.js';
 import { trustLock } from '../src/trust.js';
@@ -18,7 +18,7 @@ async function setup(
   paths: readonly string[] = ['CLAUDE.md'],
   reviewer: string | null = 'Trust Reviewer',
 ): Promise<string> {
-  root = await mkdtemp(join(tmpdir(), 'agentseal-trust-'));
+  root = await mkdtemp(join(tmpdir(), 'lockagent-trust-'));
   execFileSync('git', ['init', '--quiet'], { cwd: root, stdio: 'ignore' });
   if (reviewer !== null) {
     execFileSync('git', ['config', 'user.name', reviewer], { cwd: root, stdio: 'ignore' });

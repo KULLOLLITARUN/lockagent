@@ -13,7 +13,7 @@ let root = '';
 
 beforeEach(async () => {
   readMock.readCapped.mockReset();
-  root = await mkdtemp(join(tmpdir(), 'agentseal-discover-read-'));
+  root = await mkdtemp(join(tmpdir(), 'lockagent-discover-read-'));
   await writeFile(join(root, 'CLAUDE.md'), 'content');
 });
 

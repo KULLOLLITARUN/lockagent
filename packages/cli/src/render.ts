@@ -5,7 +5,7 @@ import {
   type Finding,
   type Report,
   type Severity,
-} from '@agentseal/core';
+} from '@lockagent/core';
 import { TOOL_NAME, VERSION } from './version.js';
 
 export interface RenderHumanOptions {

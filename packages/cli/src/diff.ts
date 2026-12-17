@@ -6,7 +6,7 @@ import {
   type LockDiffResult,
   type LockEntry,
   type LockPack,
-} from '@agentseal/core';
+} from '@lockagent/core';
 
 export async function diffLockfilesAtPaths(
   beforePath: string,
