@@ -34,7 +34,7 @@ export const SANDBOX_IMAGE_REFERENCE = 'ghcr.io/pabloios/lockagent-sandbox:0.1.0
 // Published by .github/workflows/sandbox-image.yml. A change to engine/ or the
 // Dockerfile publishes a new digest: update this line to use it.
 export const SANDBOX_IMAGE_DIGEST =
-  'sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd';
+  'sha256:40f366a1a8074f72875265bb238147f79083e8f13bc3ac882df0a5bc7cefd7ae';
 
 const MINIMUM_VERSIONS: Readonly<Record<'docker' | 'podman', readonly number[]>> = {
   docker: [20, 10, 0],

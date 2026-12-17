@@ -52,7 +52,7 @@ node packages/cli/dist/main.js trust --all --yes
 Download the published image once, then run:
 
 ```bash
-docker pull ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0@sha256:efa3270750ba650cdad4200089218686d4127b1e2b217dac0fdbc3aff5e5a7fd
+docker pull ghcr.io/pabloios/lockagent-sandbox:0.1.0-alpha.0@sha256:40f366a1a8074f72875265bb238147f79083e8f13bc3ac882df0a5bc7cefd7ae
 ```
 
 ```bash
