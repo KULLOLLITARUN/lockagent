@@ -1,5 +1,24 @@
 # Contributing
 
+Thanks for helping. First-time contributors are very welcome, and issues, pull
+requests and Discussions can be written in English or Spanish
+(*se aceptan contribuciones en español*). By taking part you agree to the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+## Your first contribution
+
+1. Pick an issue labeled
+   [`good first issue`](https://github.com/pabloios/lockagent/labels/good%20first%20issue)
+   and comment that you're taking it.
+2. Fork the repo and create a branch.
+3. Set up and run the checks (below). Most first issues need only Node and pnpm.
+4. Open a pull request. A draft is fine if you're stuck; ask in the PR.
+
+Not sure where to start? Ask in
+[Discussions](https://github.com/pabloios/lockagent/discussions).
+
+## Setup
+
 Requires Node 22+, pnpm and Python 3. The sandbox also needs Docker or Podman.
 
 ```bash

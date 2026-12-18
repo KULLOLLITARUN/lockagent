@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/pabloios/lockagent/discussions
+    about: Ask a question or share an idea in Discussions (English or Spanish).
+  - name: Security vulnerability
+    url: https://github.com/pabloios/lockagent/security/advisories/new
+    about: Report a vulnerability in LockAgent privately. Please do not open a public issue.
