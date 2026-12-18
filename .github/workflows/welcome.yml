@@ -1,0 +1,39 @@
+name: Welcome
+
+# Greets people the first time they open an issue or pull request.
+# Uses only the preinstalled gh CLI and never checks out or runs PR code.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    if: >-
+      (github.event_name == 'issues' &&
+        contains(fromJSON('["FIRST_TIMER","FIRST_TIME_CONTRIBUTOR","NONE"]'), github.event.issue.author_association)) ||
+      (github.event_name == 'pull_request_target' &&
+        contains(fromJSON('["FIRST_TIMER","FIRST_TIME_CONTRIBUTOR"]'), github.event.pull_request.author_association))
+    steps:
+      - name: Post welcome comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
+          KIND: ${{ github.event_name }}
+        run: |
+          if [ "$KIND" = "issues" ]; then
+            msg="Thanks for opening your first issue, @${AUTHOR}! A maintainer will reply soon. If you'd like to work on it yourself, just say so here. English or Spanish are both welcome."
+          else
+            msg="Thanks for your first pull request to LockAgent, @${AUTHOR}! A maintainer will review it soon. If CI fails and you're not sure why, ask here and we'll help. English or Spanish are both welcome."
+          fi
+          gh api "repos/${REPO}/issues/${NUMBER}/comments" -f body="$msg"

@@ -1,5 +1,9 @@
 # LockAgent
 
+[![CI](https://github.com/pabloios/lockagent/actions/workflows/ci.yml/badge.svg)](https://github.com/pabloios/lockagent/actions/workflows/ci.yml)
+[![good first issues](https://img.shields.io/github/issues/pabloios/lockagent/good%20first%20issue?label=good%20first%20issues)](https://github.com/pabloios/lockagent/labels/good%20first%20issue)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 _Formerly AgentSeal. Renamed to avoid confusion with an unrelated project of the same name._
 
 **Status: early alpha (`0.1.0-alpha`).** Today this is a static scanner,
@@ -13,6 +17,15 @@ the surfaces an AI coding agent **executes** when it opens a repository
 (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.claude/settings.json`, hooks,
 `SKILL.md`, `.mcp.json`). The sandbox runs them in a container with no
 secrets and no network.
+
+## Help build it
+
+LockAgent is looking for contributors, including first-timers. Pick an issue
+labeled [`good first issue`](https://github.com/pabloios/lockagent/labels/good%20first%20issue)
+(docs, new detection rules, tests), comment that you're taking it, and see
+[CONTRIBUTING.md](CONTRIBUTING.md). Questions go in
+[Discussions](https://github.com/pabloios/lockagent/discussions). English or
+Spanish are both welcome. If LockAgent is useful to you, a ⭐ helps others find it.
 
 ## What works today
 
@@ -184,6 +197,13 @@ pnpm build
 248 TypeScript tests (plus the Python engine suite), strict TypeScript (`noUncheckedIndexedAccess`,
 `exactOptionalPropertyTypes`), zero `any`.
 
+## Contributors
+
+Thanks to everyone who has helped build LockAgent.
+
+[![Contributors](https://contrib.rocks/image?repo=pabloios/lockagent)](https://github.com/pabloios/lockagent/graphs/contributors)
+
 ## License
 
 Apache-2.0.
+
