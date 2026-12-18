@@ -10,7 +10,7 @@
   },
   "packageManager": "pnpm@11.9.0",
   "scripts": {
-    "build": "tsc -p packages/core/tsconfig.json && tsc -p packages/sandbox/tsconfig.json && tsc -p packages/engine-client/tsconfig.json && tsc -p packages/cli/tsconfig.json",
+    "build": "tsc -p packages/core/tsconfig.json && tsc -p packages/sandbox/tsconfig.json && tsc -p packages/engine-client/tsconfig.json && tsc -p packages/cli/tsconfig.json && node scripts/copy-engine.mjs",
     "benchmark:inventory": "node packages/core/bench/inventory-performance.mjs",
     "benchmark:verify": "node packages/cli/bench/verify-performance.mjs",
     "benchmark:unicode-memory": "node --expose-gc packages/core/bench/unicode-memory.mjs",

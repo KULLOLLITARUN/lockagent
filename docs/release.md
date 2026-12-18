@@ -35,7 +35,7 @@ plain version (`0.1.0`) becomes `latest`.
 
 ## Known limits
 
-- `lockagent sandbox` finds the Python engine relative to the repository root, so
-  it works from a checkout but not yet from the npm install. `scan`, `lock`,
-  `verify`, `diff` and `trust` work from the published CLI.
+- `lockagent sandbox` needs Python 3 on the host and Docker or Podman. The CLI
+  ships the host-side engine modules (`snapshot.py`, `trace.py`) in
+  `dist/engine/`, and the rest of the engine runs inside the sandbox image.
 - The packages have no README of their own yet, so their npm pages are empty.
