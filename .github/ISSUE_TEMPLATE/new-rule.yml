@@ -1,0 +1,41 @@
+name: New rule idea
+description: Propose a pattern LockAgent should detect in agent configs, instructions or MCP servers.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rules live in `packages/core/policies/` as YAML. See
+        [CONTRIBUTING.md](https://github.com/pabloios/lockagent/blob/main/CONTRIBUTING.md#adding-or-changing-a-rule)
+        if you want to write it yourself.
+  - type: textarea
+    id: risk
+    attributes:
+      label: What is the risk?
+      description: What could an attacker or a careless config do?
+    validations:
+      required: true
+  - type: textarea
+    id: bad
+    attributes:
+      label: Example that should be flagged
+      description: Use harmless stand-ins such as `evil.example`. No working malware.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: Similar example that must NOT be flagged
+      render: text
+  - type: input
+    id: reference
+    attributes:
+      label: Reference (optional)
+      description: An advisory, blog post, or OWASP LLM / MITRE ATLAS entry.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to write this rule myself.
