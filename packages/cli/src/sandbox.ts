@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -23,8 +24,18 @@ import {
 import type { SandboxArgs } from './args.js';
 
 const execFileAsync = promisify(execFile);
-// ponytail: runs the engine from the source checkout; package it before publishing to npm.
-const ENGINE_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const ENGINE_ROOT = engineRoot();
+
+/**
+ * Where `python3 -m engine.<module>` runs from. The published CLI carries the
+ * host-side modules in `dist/engine/` (see scripts/copy-engine.mjs); a source
+ * checkout runs them from the repository's `engine/` directory.
+ */
+export function engineRoot(moduleUrl: string = import.meta.url): string {
+  const packaged = fileURLToPath(new URL('./', moduleUrl));
+  if (existsSync(join(packaged, 'engine', 'snapshot.py'))) return packaged;
+  return fileURLToPath(new URL('../../../', moduleUrl));
+}
 
 export interface SandboxResult {
   readonly exitCode: number;

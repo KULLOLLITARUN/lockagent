@@ -99,6 +99,11 @@ jobs:
           if [ "$status" -ne 1 ]; then
             echo "::error::expected one finding (exit 1), got exit $status"; exit 1
           fi
+          # The sandbox snapshots the repo with the engine shipped in the CLI.
+          engine_root="$dir/node_modules/@lockagent/cli/dist"
+          test -f "$engine_root/engine/snapshot.py"
+          (cd "$engine_root" && python3 -m engine.snapshot "$dir/demo" "$dir/snapshot.tar")
+          tar -tf "$dir/snapshot.tar" | grep -q 'CLAUDE.md'
 
       - name: Publish dry run
         env:
